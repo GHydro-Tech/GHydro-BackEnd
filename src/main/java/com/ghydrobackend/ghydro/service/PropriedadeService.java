@@ -2,13 +2,19 @@ package com.ghydrobackend.ghydro.service;
 
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Proprietario;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
 import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
+import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException; // Use javax.persistence.* se estiver no Spring Boot 2.x
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -20,14 +26,61 @@ public class PropriedadeService {
     @Autowired
     private ProprietarioRepository proprietarioRepository;
 
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     public List<Propriedade> listarPropriedade() {
+        // 1. Pega o "principal" (o que quer que o filtro tenha guardado lá dentro)
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Usuario usuarioLogado = null;
+
+        // 2. Verificação à prova de balas:
+        if (principal instanceof Usuario) {
+            // Se o filtro já guardou o objeto Usuario completo, usamos ele direto!
+            usuarioLogado = (Usuario) principal;
+        } else if (principal instanceof String) {
+            // Se o filtro guardou apenas a String (email/login), buscamos no repositório
+            usuarioLogado = (Usuario) usuarioRepository.findByEmail((String) principal);
+        }
+
+        // 3. Proteção extra contra o "NullPointerException" que você teve antes
+        if (usuarioLogado == null) {
+            return Collections.emptyList();
+        }
+
+        // 4. A sua regra de negócios original (intocável e perfeita)
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            if (usuarioLogado.getProprietario() == null) {
+                return Collections.emptyList();
+            }
+            return propriedadeRepository.findAllByProprietario(usuarioLogado.getProprietario());
+        }
+
+        // Se for ADMIN ou TECNICO
         return propriedadeRepository.findAll();
     }
 
     public Propriedade buscarPorId(Long id) {
-        return propriedadeRepository.findById(id)
+        // 1. Busca a propriedade normalmente no banco
+        Propriedade propriedade = propriedadeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Propriedade não encontrada com o ID: " + id));
+
+        // 2. Pega o usuário logado
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        // 3. Verifica as permissões se for PRODUTOR
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            
+            // Se o usuário logado ainda não tem um Proprietario vinculado a ele, ou se o ID for diferente
+            if (usuarioLogado.getProprietario() == null || 
+                !propriedade.getProprietario().getId().equals(usuarioLogado.getProprietario().getId())) {
+                
+                // Dispara um erro 403 Forbidden
+                throw new AccessDeniedException("Acesso negado. Você não tem permissão para acessar esta propriedade.");
+            }
+        }
+
+        return propriedade;
     }
 
     @Transactional
