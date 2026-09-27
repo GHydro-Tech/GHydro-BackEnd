@@ -10,4 +10,5 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     
     // Método que o Spring Security vai usar para buscar o usuário pelo email
     UserDetails findByEmail(String email);
+
 }

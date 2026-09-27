@@ -32,6 +32,7 @@ public class PropriedadeController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()") // Exige que o usuário esteja logado (seja Produtor, Admin ou Técnico)
     public List<Propriedade> listarPropriedade(){
         return propriedadeService.listarPropriedade();
     }

@@ -26,6 +26,10 @@ public class SecurityFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         var token = this.recoverToken(request);
+
+        // --- RADARES PARA DESCOBRIR A VERDADE ---
+        System.out.println("=== CHEGOU REQUISIÇÃO NA ROTA: " + request.getRequestURI() + " ===");
+        System.out.println("1. Token Extraído: " + token);
         
         if (token != null) {
             // Se tem token, vamos descriptografar e pegar o email
