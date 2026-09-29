@@ -49,5 +49,11 @@ public class PropriedadeController {
     public void deletarPropriedade(@PathVariable Long id){
         propriedadeService.deletarPropriedade(id);
     }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public Propriedade buscarPorId(@PathVariable Long id) {
+        return propriedadeService.buscarPorId(id);
+    }
     
 }
