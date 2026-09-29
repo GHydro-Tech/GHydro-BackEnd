@@ -47,5 +47,11 @@ public class EstacaoMetereologicaController {
     public void deletarEstacaoMetereologica(@PathVariable Long id){
         estacaoMetereologicaService.deletarEstacaoMetereologica(id);
     }
+
+    @GetMapping("/propriedade/{propriedadeId}")
+    @PreAuthorize("isAuthenticated()")
+    public EstacaoMetereologica buscarPorPropriedade(@PathVariable Long propriedadeId) {
+        return estacaoMetereologicaService.buscarPorPropriedade(propriedadeId);
+    }
     
 }

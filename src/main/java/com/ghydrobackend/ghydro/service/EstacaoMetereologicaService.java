@@ -32,4 +32,8 @@ public class EstacaoMetereologicaService {
     public void deletarEstacaoMetereologica(Long id) {
         estacaoMetereologicaRepository.deleteById(id);
     }
+
+    public EstacaoMetereologica buscarPorPropriedade(Long propriedadeId) {
+        return estacaoMetereologicaRepository.findByPropriedadesId(propriedadeId);
+    }
 }

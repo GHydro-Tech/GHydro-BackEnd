@@ -11,4 +11,5 @@ public interface ConfiguracaoCustoRepository extends JpaRepository<ConfiguracaoC
 
     boolean existsByPropriedadeIdAndIdNot(Long propriedadeId, Long id);
 
+    ConfiguracaoCusto findByPropriedadeId(Long propriedadeId);
 }

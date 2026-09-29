@@ -38,12 +38,12 @@ public class SecurityConfigurations {
                 .csrf(csrf -> csrf.disable()) // Desativa proteção contra CSRF (não é necessária para APIs REST com JWT)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                                .anyRequest().permitAll()
+
                         // Liberamos as rotas de Login e Cadastro para qualquer um acessar
-                       // .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
-                      //  .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                         // Qualquer outra requisição precisará de um Token válido
-                       // .anyRequest().authenticated()
+                        .anyRequest().authenticated()
                 )
                 // Adiciona o nosso filtro personalizado ANTES do filtro padrão do Spring
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
