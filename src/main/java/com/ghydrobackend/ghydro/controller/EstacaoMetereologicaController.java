@@ -36,7 +36,8 @@ public class EstacaoMetereologicaController {
         return estacaoMetereologicaService.listarEstacaoMetereologica();
     }
 
-    @PutMapping
+
+    @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     public EstacaoMetereologica atualizarEstacaoMetereologica(@RequestBody EstacaoMetereologica estacaoMetereologica){
         return estacaoMetereologicaService.atualizarEstacaoMetereologica(estacaoMetereologica);
