@@ -13,5 +13,7 @@ public interface EstacaoMetereologicaRepository extends JpaRepository<EstacaoMet
 
     List<EstacaoMetereologica> findAllByPropriedadesProprietario(Proprietario proprietario);
 
-    EstacaoMetereologica findByPropriedadesId(Long propriedadeId);
+    List<EstacaoMetereologica> findByPropriedadesId(Long propriedadeId);
+
+
 }
