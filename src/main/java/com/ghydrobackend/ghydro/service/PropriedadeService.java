@@ -1,5 +1,7 @@
 package com.ghydrobackend.ghydro.service;
 
+import com.ghydrobackend.ghydro.dto.EstacaoReferenciaDTO;
+import com.ghydrobackend.ghydro.model.EstacaoMetereologica;
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Proprietario;
 import com.ghydrobackend.ghydro.model.Usuario;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -65,6 +68,26 @@ public class PropriedadeService {
         }
 
         return propriedade;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EstacaoReferenciaDTO> listarEstacoesDaPropriedade(Long id) {
+        Propriedade propriedade = buscarPorId(id);
+        if (propriedade.getEstacoes() == null) {
+            return Collections.emptyList();
+        }
+
+        return propriedade.getEstacoes().stream()
+                .sorted(Comparator.comparing(
+                        EstacaoMetereologica::getId,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(estacao -> new EstacaoReferenciaDTO(
+                        estacao.getId(),
+                        estacao.getNome(),
+                        estacao.getTipo(),
+                        estacao.getLatitude(),
+                        estacao.getLongitude()))
+                .toList();
     }
 
     @Transactional

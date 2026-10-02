@@ -1,5 +1,6 @@
 package com.ghydrobackend.ghydro.controller;
 
+import com.ghydrobackend.ghydro.dto.EstacaoReferenciaDTO;
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.service.PropriedadeService;
 
@@ -34,6 +35,11 @@ public class PropriedadeController {
     @GetMapping
     public List<Propriedade> listarPropriedade(){
         return propriedadeService.listarPropriedade();
+    }
+
+    @GetMapping("/{id}/estacoes")
+    public List<EstacaoReferenciaDTO> listarEstacoesDaPropriedade(@PathVariable Long id) {
+        return propriedadeService.listarEstacoesDaPropriedade(id);
     }
 
     @PutMapping("/{id}")
