@@ -2,6 +2,7 @@ package com.ghydrobackend.ghydro.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +21,14 @@ public class ProprietarioService {
 
     private final ProprietarioRepository proprietarioRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public ProprietarioService(ProprietarioRepository proprietarioRepository,
-                               UsuarioRepository usuarioRepository) {
+                               UsuarioRepository usuarioRepository,
+                               PasswordEncoder passwordEncoder) {
         this.proprietarioRepository = proprietarioRepository;
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +65,7 @@ public class ProprietarioService {
         // 2. Instancia a conta de acesso (Usuario) - Role fixa para Proprietários
         Usuario usuario = new Usuario();
         usuario.setEmail(dto.email());
-        usuario.setSenha(dto.senha()); // Criptografia suspensa temporariamente conforme alinhamento
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setRole(UserRole.PRODUTOR);
 
         // 3. Instancia o perfil do Proprietario
@@ -103,7 +107,7 @@ public class ProprietarioService {
 
             // Atualiza a senha apenas se informada no DTO
             if (dto.senha() != null && !dto.senha().isBlank()) {
-                usuario.setSenha(dto.senha());
+                usuario.setSenha(passwordEncoder.encode(dto.senha()));
             }
         }
 

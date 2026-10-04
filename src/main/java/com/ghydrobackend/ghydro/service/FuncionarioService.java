@@ -2,6 +2,7 @@ package com.ghydrobackend.ghydro.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +20,14 @@ public class FuncionarioService {
 
     private final FuncionarioRepository funcionarioRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public FuncionarioService(FuncionarioRepository funcionarioRepository,
-                              UsuarioRepository usuarioRepository) {
+                              UsuarioRepository usuarioRepository,
+                              PasswordEncoder passwordEncoder) {
         this.funcionarioRepository = funcionarioRepository;
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -56,10 +60,10 @@ public class FuncionarioService {
             throw new IllegalArgumentException("A senha é obrigatória para a criação da conta.");
         }
 
-        // 1. Instancia a conta de acesso (Usuario) - Senha atribuída em texto puro temporariamente
+        // 1. Instancia a conta de acesso (Usuario)
         Usuario usuario = new Usuario();
         usuario.setEmail(dto.email());
-        usuario.setSenha(dto.senha()); 
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setRole(dto.role());
 
         // 2. Instancia o perfil do Funcionario
@@ -103,7 +107,7 @@ public class FuncionarioService {
             usuario.setRole(dto.role());
 
             if (dto.senha() != null && !dto.senha().isBlank()) {
-                usuario.setSenha(dto.senha());
+                usuario.setSenha(passwordEncoder.encode(dto.senha()));
             }
         }
 
