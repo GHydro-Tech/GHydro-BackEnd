@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ghydrobackend.ghydro.model.enums.StatusPlantio;
 
 import jakarta.persistence.CascadeType;
@@ -55,6 +56,6 @@ public class Plantio {
 
     @ManyToOne
     @JoinColumn(name = "setor_id")
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Setor setor;
 }
