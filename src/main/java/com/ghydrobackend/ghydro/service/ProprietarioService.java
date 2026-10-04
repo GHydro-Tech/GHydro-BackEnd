@@ -1,63 +1,117 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Proprietario;
-import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.ghydrobackend.ghydro.dto.ProprietarioRequestDTO;
+import com.ghydrobackend.ghydro.dto.ProprietarioResponseDTO;
+import com.ghydrobackend.ghydro.model.Proprietario;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
+import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
+import com.ghydrobackend.ghydro.repository.UsuarioRepository;
+
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class ProprietarioService {
 
-    @Autowired
-    private ProprietarioRepository proprietarioRepository;
+    private final ProprietarioRepository proprietarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public List<Proprietario> listarProprietario() {
-        return proprietarioRepository.findAll();
+    public ProprietarioService(ProprietarioRepository proprietarioRepository,
+                               UsuarioRepository usuarioRepository) {
+        this.proprietarioRepository = proprietarioRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
-    public Proprietario buscarPorId(Long id) {
-        return proprietarioRepository.findById(id)
+    @Transactional(readOnly = true)
+    public List listarProprietarios() {
+        return proprietarioRepository.findAll().stream()
+                .map(ProprietarioResponseDTO::new)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProprietarioResponseDTO buscarPorId(Long id) {
+        Proprietario p = proprietarioRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Proprietário não encontrado com o ID: " + id));
+        return new ProprietarioResponseDTO(p);
     }
 
     @Transactional
-    public Proprietario salvarProprietario(Proprietario proprietario) {
-        validarCamposObrigatorios(proprietario);
+    public ProprietarioResponseDTO salvarProprietario(ProprietarioRequestDTO dto) {
+        String cpfLimpo = limparCpf(dto.cpf());
 
-        // 1. Limpa o CPF (remove pontos e traços) para padronizar no banco
-        String cpfLimpo = limparCpf(proprietario.getCpf());
-        proprietario.setCpf(cpfLimpo);
-
-        // 2. Valida duplicidade de CPF
+        // 1. Validações de duplicidade
         if (proprietarioRepository.existsByCpf(cpfLimpo)) {
             throw new IllegalArgumentException("Já existe um proprietário cadastrado com este CPF.");
         }
 
-        return proprietarioRepository.save(proprietario);
+        if (usuarioRepository.existsByEmail(dto.email())) {
+            throw new IllegalArgumentException("Este e-mail já está em uso por outro usuário.");
+        }
+
+        if (dto.senha() == null || dto.senha().isBlank()) {
+            throw new IllegalArgumentException("A senha é obrigatória para a criação da conta.");
+        }
+
+        // 2. Instancia a conta de acesso (Usuario) - Role fixa para Proprietários
+        Usuario usuario = new Usuario();
+        usuario.setEmail(dto.email());
+        usuario.setSenha(dto.senha()); // Criptografia suspensa temporariamente conforme alinhamento
+        usuario.setRole(UserRole.PRODUTOR);
+
+        // 3. Instancia o perfil do Proprietario
+        Proprietario proprietario = new Proprietario();
+        proprietario.setNome(dto.nome());
+        proprietario.setCpf(cpfLimpo);
+        proprietario.setUsuario(usuario);
+
+        Proprietario salvo = proprietarioRepository.save(proprietario);
+        return new ProprietarioResponseDTO(salvo);
     }
 
     @Transactional
-    public Proprietario atualizarProprietario(Long id, Proprietario proprietarioAtualizado) {
-        Proprietario proprietarioExistente = buscarPorId(id);
+    public ProprietarioResponseDTO atualizarProprietario(Long id, ProprietarioRequestDTO dto) {
+        Proprietario proprietarioExistente = proprietarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Proprietário não encontrado com o ID: " + id));
 
-        validarCamposObrigatorios(proprietarioAtualizado);
+        String cpfLimpo = limparCpf(dto.cpf());
 
-        // Limpa o CPF novo
-        String cpfLimpo = limparCpf(proprietarioAtualizado.getCpf());
-        proprietarioAtualizado.setCpf(cpfLimpo);
+        // Se alterou o CPF, valida se o novo CPF pertence a outro proprietário
+        if (!proprietarioExistente.getCpf().equals(cpfLimpo) && 
+            proprietarioRepository.existsByCpf(cpfLimpo)) {
+            throw new IllegalArgumentException("Já existe outro proprietário cadastrado com este CPF.");
+        }
 
-
-        // Atualiza os dados
-        proprietarioExistente.setNome(proprietarioAtualizado.getNome());
+        // 1. Atualiza dados cadastrais
+        proprietarioExistente.setNome(dto.nome());
         proprietarioExistente.setCpf(cpfLimpo);
 
-        return proprietarioRepository.save(proprietarioExistente);
+        // 2. Atualiza conta de usuário associada
+        Usuario usuario = proprietarioExistente.getUsuario();
+        if (usuario != null) {
+            // Se alterou o e-mail, valida se o novo já existe no banco
+            if (!usuario.getEmail().equalsIgnoreCase(dto.email()) && usuarioRepository.existsByEmail(dto.email())) {
+                throw new IllegalArgumentException("Este e-mail já está em uso por outro usuário.");
+            }
+
+            usuario.setEmail(dto.email());
+
+            // Atualiza a senha apenas se informada no DTO
+            if (dto.senha() != null && !dto.senha().isBlank()) {
+                usuario.setSenha(dto.senha());
+            }
+        }
+
+        Proprietario atualizado = proprietarioRepository.save(proprietarioExistente);
+        return new ProprietarioResponseDTO(atualizado);
     }
 
+    @Transactional
     public void deletarProprietario(Long id) {
         if (!proprietarioRepository.existsById(id)) {
             throw new EntityNotFoundException("Proprietário não encontrado para exclusão.");
@@ -65,19 +119,7 @@ public class ProprietarioService {
         proprietarioRepository.deleteById(id);
     }
 
-    // --- Métodos Auxiliares ---
-
-    private void validarCamposObrigatorios(Proprietario p) {
-        if (p.getNome() == null || p.getNome().trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome é obrigatório.");
-        }
-        if (p.getCpf() == null || p.getCpf().trim().isEmpty()) {
-            throw new IllegalArgumentException("O CPF é obrigatório.");
-        }
-    }
-
     private String limparCpf(String cpf) {
-        // Remove tudo que não for número
         if (cpf == null) return null;
         return cpf.replaceAll("\\D", "");
     }
