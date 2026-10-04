@@ -48,7 +48,6 @@ public class Setor {
     private List<DispositivoIrrigacao> dispositivos = new ArrayList<>();
 
     @OneToMany(mappedBy = "setor")
-    @JsonIgnore
     private List<Plantio> plantios = new ArrayList<>();
 
     @OneToMany(mappedBy = "setor")
