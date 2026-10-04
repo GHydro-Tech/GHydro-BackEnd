@@ -15,7 +15,7 @@ import com.ghydrobackend.ghydro.dto.UsuarioResponseDTO;
 import com.ghydrobackend.ghydro.service.UsuarioService;
 
 @RestController
-@RequestMapping("/usuarios")
+@RequestMapping("/usuario")
 @CrossOrigin(origins = "*")
 public class UsuarioController {
 
