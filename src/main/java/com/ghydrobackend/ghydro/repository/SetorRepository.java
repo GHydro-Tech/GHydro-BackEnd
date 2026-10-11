@@ -17,4 +17,6 @@ public interface SetorRepository extends JpaRepository<Setor, Long>{
 
     // Setor -> Propriedade -> Proprietario
     List<Setor> findAllByPropriedadeProprietario(Proprietario proprietario);
+
+    List<Setor> findByPropriedadeId(Long propriedadeId);
 }

@@ -7,6 +7,7 @@ import com.ghydrobackend.ghydro.service.SetorService;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -48,6 +49,16 @@ public class SetorController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TECNICO')")
     public void deletarSetor(@PathVariable Long id){
         setorService.deletarSetor(id);
+    }
+
+    @GetMapping("/propriedade/{propriedadeId}")
+    public ResponseEntity<List<Setor>> listarPorPropriedade(
+            @PathVariable Long propriedadeId) {
+
+        List<Setor> setores =
+                setorService.listarPorPropriedade(propriedadeId);
+
+        return ResponseEntity.ok(setores);
     }
     
 }

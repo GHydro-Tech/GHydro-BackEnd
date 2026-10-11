@@ -155,4 +155,8 @@ public class SetorService {
         return tipoSoloRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Tipo de Solo não encontrado (ID: " + id + ")"));
     }
+
+    public List<Setor> listarPorPropriedade(Long propriedadeId) {
+        return setorRepository.findByPropriedadeId(propriedadeId);
+    }
 }
