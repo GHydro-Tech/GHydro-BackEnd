@@ -104,6 +104,7 @@ public class PlantioService {
         plantioExistente.setDataPlantio(plantioAtualizado.getDataPlantio());
         plantioExistente.setDataColheitaEstimada(plantioAtualizado.getDataColheitaEstimada());
         plantioExistente.setStatusPlantio(plantioAtualizado.getStatusPlantio());
+        plantioExistente.setDataColheitaReal(plantioAtualizado.getDataColheitaReal());
 
         return plantioRepository.save(plantioExistente);
     }
