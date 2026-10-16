@@ -32,6 +32,7 @@ public class SensorController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TECNICO', 'ROLE_PRODUTOR')")
     public List<Sensor> listarSensor(){
         return sensorService.listarSensor();
     }
