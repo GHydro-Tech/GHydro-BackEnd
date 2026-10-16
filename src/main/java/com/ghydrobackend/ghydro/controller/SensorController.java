@@ -36,6 +36,13 @@ public class SensorController {
         return sensorService.listarSensor();
     }
 
+    @GetMapping("/setor/{setorId}")
+    public List<Sensor> listarSensoresPorSetor(
+            @PathVariable Long setorId) {
+
+        return sensorService.listarSensoresPorSetor(setorId);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TECNICO')")
     public Sensor atualizarSensor(@PathVariable Long id, @RequestBody Sensor sensor) {

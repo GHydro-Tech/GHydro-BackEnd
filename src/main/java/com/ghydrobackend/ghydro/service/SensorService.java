@@ -138,4 +138,32 @@ public class SensorService {
 
         sensor.setSetor(setorCompleto);
     }
+
+
+    public List<Sensor> listarSensoresPorSetor(Long setorId) {
+
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+
+            if (usuarioLogado.getProprietario() == null) {
+                return Collections.emptyList();
+            }
+
+            // PRODUTOR: somente sensores de setores
+            // pertencentes às propriedades dele
+            return sensorRepository
+                    .findAllBySetorIdAndSetorPropriedadeProprietario(
+                            setorId,
+                            usuarioLogado.getProprietario()
+                    );
+        }
+
+        // ADMIN: todos os sensores do setor solicitado
+        return sensorRepository.findAllBySetorId(setorId);
+    }
+
 }
