@@ -6,6 +6,7 @@ import com.ghydrobackend.ghydro.model.Usuario;
 import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
 import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
+import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException; // Use javax.persistence.* se estiver no Spring Boot 2.x
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -25,22 +26,37 @@ public class PropriedadeService {
     @Autowired
     private ProprietarioRepository proprietarioRepository;
 
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     public List<Propriedade> listarPropriedade() {
-        // 1. Pega o usuário que está logado no momento
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        // 1. Pega o "principal" (o que quer que o filtro tenha guardado lá dentro)
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Usuario usuarioLogado = null;
 
-        // 2. Verifica se a role é PRODUTOR
+        // 2. Verificação à prova de balas:
+        if (principal instanceof Usuario) {
+            // Se o filtro já guardou o objeto Usuario completo, usamos ele direto!
+            usuarioLogado = (Usuario) principal;
+        } else if (principal instanceof String) {
+            // Se o filtro guardou apenas a String (email/login), buscamos no repositório
+            usuarioLogado = (Usuario) usuarioRepository.findByEmail((String) principal);
+        }
+
+        // 3. Proteção extra contra o "NullPointerException" que você teve antes
+        if (usuarioLogado == null) {
+            return Collections.emptyList();
+        }
+
+        // 4. A sua regra de negócios original (intocável e perfeita)
         if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
-            // Se for produtor, mas ainda não tem uma entidade Proprietario vinculada a ele, retorna lista vazia
             if (usuarioLogado.getProprietario() == null) {
                 return Collections.emptyList();
             }
-            // Retorna apenas as propriedades dele usando o método que já existe no seu repositório
             return propriedadeRepository.findAllByProprietario(usuarioLogado.getProprietario());
         }
 
-        // 3. Se for ADMIN ou TECNICO, retorna tudo
+        // Se for ADMIN ou TECNICO
         return propriedadeRepository.findAll();
     }
 

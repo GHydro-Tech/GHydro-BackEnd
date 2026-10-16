@@ -12,5 +12,8 @@ import org.springframework.stereotype.Repository;
 public interface EstacaoMetereologicaRepository extends JpaRepository<EstacaoMetereologica, Long>{
 
     List<EstacaoMetereologica> findAllByPropriedadesProprietario(Proprietario proprietario);
-    
+
+    List<EstacaoMetereologica> findByPropriedadesId(Long propriedadeId);
+
+
 }

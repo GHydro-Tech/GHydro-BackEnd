@@ -36,7 +36,8 @@ public class EstacaoMetereologicaController {
         return estacaoMetereologicaService.listarEstacaoMetereologica();
     }
 
-    @PutMapping
+
+    @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     public EstacaoMetereologica atualizarEstacaoMetereologica(@RequestBody EstacaoMetereologica estacaoMetereologica){
         return estacaoMetereologicaService.atualizarEstacaoMetereologica(estacaoMetereologica);
@@ -46,6 +47,12 @@ public class EstacaoMetereologicaController {
     @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     public void deletarEstacaoMetereologica(@PathVariable Long id){
         estacaoMetereologicaService.deletarEstacaoMetereologica(id);
+    }
+
+    @GetMapping("/propriedade/{propriedadeId}")
+    @PreAuthorize("isAuthenticated()")
+    public EstacaoMetereologica buscarPorPropriedade(@PathVariable Long propriedadeId) {
+        return estacaoMetereologicaService.buscarPorPropriedade(propriedadeId);
     }
     
 }

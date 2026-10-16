@@ -32,6 +32,7 @@ public class PropriedadeController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()") // Exige que o usuário esteja logado (seja Produtor, Admin ou Técnico)
     public List<Propriedade> listarPropriedade(){
         return propriedadeService.listarPropriedade();
     }
@@ -47,6 +48,12 @@ public class PropriedadeController {
     @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     public void deletarPropriedade(@PathVariable Long id){
         propriedadeService.deletarPropriedade(id);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public Propriedade buscarPorId(@PathVariable Long id) {
+        return propriedadeService.buscarPorId(id);
     }
     
 }

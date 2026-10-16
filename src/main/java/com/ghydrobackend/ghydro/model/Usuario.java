@@ -1,14 +1,29 @@
 package com.ghydrobackend.ghydro.model;
 
-import com.ghydrobackend.ghydro.model.enums.UserRole;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.security.core.GrantedAuthority;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "usuarios")
@@ -16,7 +31,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = "id") // Boa prática para entidades usadas no Security
+@EqualsAndHashCode(of = "id")
 public class Usuario implements UserDetails {
 
     @Id
@@ -33,10 +48,13 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private UserRole role;
 
-    // Vínculo com a sua entidade de negócio. 
-    // Para um ADMIN ou TÉCNICO, isso pode ser null. Para um PRODUTOR, terá o ID dele.
-    @OneToOne
-    @JoinColumn(name = "proprietario_id")
+    // Relacionamentos bidirecionais opcionais (somente leitura para navegação)
+    @OneToOne(mappedBy = "usuario", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Funcionario funcionario;
+
+    @OneToOne(mappedBy = "usuario", fetch = FetchType.LAZY)
+    @JsonIgnore
     private Proprietario proprietario;
 
     // =======================================================================
@@ -44,8 +62,7 @@ public class Usuario implements UserDetails {
     // =======================================================================
 
     @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        // É aqui que o Spring Security olha para saber o nível de acesso do usuário
+    public Collection getAuthorities() {
         return List.of(new SimpleGrantedAuthority(this.role.getRole()));
     }
 
