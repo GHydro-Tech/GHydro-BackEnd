@@ -13,5 +13,14 @@ public interface SensorRepository extends JpaRepository<Sensor, Long>{
 
     // Sensor -> Setor -> Propriedade -> Proprietario
     List<Sensor> findAllBySetorPropriedadeProprietario(Proprietario proprietario);
+
+    // ADMIN: busca todos os sensores de um setor
+    List<Sensor> findAllBySetorId(Long setorId);
+
+    // PRODUTOR: busca sensores do setor, validando o proprietário
+    List<Sensor> findAllBySetorIdAndSetorPropriedadeProprietario(
+            Long setorId,
+            Proprietario proprietario
+    );
     
 }
