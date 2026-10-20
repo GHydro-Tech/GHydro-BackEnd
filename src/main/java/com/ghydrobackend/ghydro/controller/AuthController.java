@@ -97,7 +97,7 @@ public class AuthController {
         Funcionario novoFuncionario = new Funcionario();
         novoFuncionario.setNomeFuncionario("Funcionário (Em Configuração)");
         novoFuncionario.setCpfFuncionario("00000000000");
-        novoFuncionario.setDataNascimentoFuncionario(LocalDate.now());
+        novoFuncionario.setTelefoneFuncionario("(00)000000000");
         novoFuncionario.setUsuario(novoUsuario);
 
         funcionarioRepository.save(novoFuncionario);
