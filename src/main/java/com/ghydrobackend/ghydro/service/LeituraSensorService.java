@@ -4,6 +4,7 @@ import com.ghydrobackend.ghydro.model.LeituraSensor;
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
 import com.ghydrobackend.ghydro.repository.SensorRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,16 @@ public class LeituraSensorService {
     @Autowired
     private SensorRepository sensorRepository;
 
+    @Autowired
+    private FarmAccessService farmAccessService;
+
     public List<LeituraSensor> listarLeituraSensor() {
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of()
+                    : leituraRepository.findAllBySensorSetorPropriedadeProprietarioIdIn(ids);
+        }
         return leituraRepository.findAll();
     }
 

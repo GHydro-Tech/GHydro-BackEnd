@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,11 +23,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.model.Setor;
+import com.ghydrobackend.ghydro.model.Usuario;
 import com.ghydrobackend.ghydro.model.enums.StatusSensor;
 import com.ghydrobackend.ghydro.model.enums.TipoSensor;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.SensorRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 import com.ghydrobackend.ghydro.service.SensorService;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @ExtendWith(MockitoExtension.class)
 class SensorServiceTest {
@@ -40,6 +46,9 @@ class SensorServiceTest {
     @Mock
     private SetorRepository setorRepository;
 
+    @Mock
+    private FarmAccessService farmAccessService;
+
     // --- Atributos para uso nos testes ---
     private Sensor sensorValido;
     private Setor setorValido;
@@ -49,6 +58,10 @@ class SensorServiceTest {
     // --- Configuração Inicial (Roda ANTES de cada teste) ---
     @BeforeEach
     void setUp() {
+        Usuario tecnico = new Usuario(null, "tecnico@example.com", "hash-teste", UserRole.TECNICO, null);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(tecnico, null, tecnico.getAuthorities()));
+
         // 1. Instancia o Setor padrão
         setorValido = new Setor();
         setorValido.setId(ID_SETOR);
@@ -62,6 +75,11 @@ class SensorServiceTest {
         sensorValido.setNivelBateria(100.0);
         sensorValido.setTipos(List.of(TipoSensor.TEMPERATURA));
         sensorValido.setSetor(setorValido);
+    }
+
+    @AfterEach
+    void limparAutenticacao() {
+        SecurityContextHolder.clearContext();
     }
 
     // --- Teste 1: Salvar Sensor com Sucesso ---

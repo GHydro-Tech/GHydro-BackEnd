@@ -2,9 +2,11 @@ package com.ghydrobackend.ghydro.controller;
 
 import com.ghydrobackend.ghydro.dto.AuthenticationDTO;
 import com.ghydrobackend.ghydro.dto.LoginResponseDTO;
+import com.ghydrobackend.ghydro.dto.MeResponseDTO;
 import com.ghydrobackend.ghydro.dto.RegisterDTO;
 import com.ghydrobackend.ghydro.model.Proprietario;
 import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 import com.ghydrobackend.ghydro.security.TokenService;
@@ -13,12 +15,20 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("auth")
-@CrossOrigin("*")
 public class AuthController {
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -31,6 +41,22 @@ public class AuthController {
 
     @Autowired
     private ProprietarioRepository proprietarioRepository;
+
+    @GetMapping("/me")
+    public ResponseEntity<MeResponseDTO> me(@AuthenticationPrincipal Usuario usuario) {
+        Proprietario proprietario = usuario.getProprietario();
+        if (proprietario == null) {
+            proprietario = proprietarioRepository.findByUsuarioId(usuario.getId()).orElse(null);
+        }
+        String nome = proprietario == null ? null : proprietario.getNome();
+        if (nome == null || nome.isBlank()) {
+            nome = usuario.getEmail();
+        }
+
+        return ResponseEntity.ok(new MeResponseDTO(
+                usuario.getId(), nome, usuario.getEmail(), usuario.getRole(),
+                proprietario == null ? null : proprietario.getCpf()));
+    }
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody AuthenticationDTO data) {
@@ -47,27 +73,31 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity register(@RequestBody RegisterDTO data) {
-        if (this.repository.findByEmail(data.email()) != null) {
-            return ResponseEntity.badRequest().body("Este email já está em uso.");
+    @Transactional
+    public ResponseEntity<?> register(@RequestBody RegisterDTO data) {
+        String nome = data.nome() == null ? "" : data.nome().trim();
+        String email = data.email() == null ? "" : data.email().trim().toLowerCase(Locale.ROOT);
+        String senha = data.senha();
+
+        if (nome.length() < 2) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Informe um nome com pelo menos 2 caracteres."));
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Informe um e-mail válido."));
+        }
+        if (senha == null || senha.length() < 8 || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("message", "A senha deve ter ao menos 8 caracteres e no máximo 72 bytes."));
+        }
+        if (this.repository.findByEmail(email) != null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Este e-mail já está em uso."));
         }
 
-        String encryptedPassword = new BCryptPasswordEncoder().encode(data.senha());
-        Proprietario proprietarioVinculado = null;
+        Proprietario proprietario = new Proprietario();
+        proprietario.setNome(nome);
+        proprietario = this.proprietarioRepository.save(proprietario);
 
-        // Se for PRODUTOR, cria a entidade do arquivo Proprietario.java
-        if (data.role() == com.ghydrobackend.ghydro.model.enums.UserRole.PRODUTOR) {
-            Proprietario novoProprietario = new Proprietario();
-            
-            // Como não há obrigatoriedade, podemos colocar um nome padrão
-            // para não quebrar telas no Front-end que esperam uma String
-            novoProprietario.setNome("Produtor (Em Configuração)");
-            // novoProprietario.setCpf(null); // O CPF pode ficar nulo por enquanto
-            
-            proprietarioVinculado = this.proprietarioRepository.save(novoProprietario);
-        }
-        
-        Usuario newUser = new Usuario(null, data.email(), encryptedPassword, data.role(), proprietarioVinculado);
+        String encryptedPassword = new BCryptPasswordEncoder().encode(senha);
+        Usuario newUser = new Usuario(null, email, encryptedPassword, UserRole.PRODUTOR, proprietario);
         this.repository.save(newUser);
 
         return ResponseEntity.ok("Usuário cadastrado com sucesso!");

@@ -14,6 +14,7 @@ import com.ghydrobackend.ghydro.model.Recomendacao;
 import com.ghydrobackend.ghydro.repository.ExecucaoManejoRepository;
 import com.ghydrobackend.ghydro.repository.PlantioRepository;
 import com.ghydrobackend.ghydro.repository.RecomendacaoRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 
 @Service
 public class ExecucaoManejoService {
@@ -27,7 +28,16 @@ public class ExecucaoManejoService {
     @Autowired
     private RecomendacaoRepository recomendacaoRepository;
 
+    @Autowired
+    private FarmAccessService farmAccessService;
+
     public List<ExecucaoManejo> listarExecucaoManejo() {
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of()
+                    : execucaoRepository.findAllByPlantioSetorPropriedadeProprietarioIdIn(ids);
+        }
         return execucaoRepository.findAll();
     }
 

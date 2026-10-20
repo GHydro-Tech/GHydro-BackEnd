@@ -25,6 +25,11 @@ public class Proprietario {
     @Column(name ="cpf")
     private String cpf;
 
+    // Vínculo legado usado por parte das contas existentes no banco remoto.
+    @Column(name = "usuario_id")
+    @JsonIgnore
+    private Long usuarioId;
+
 
     @OneToMany(mappedBy = "proprietario", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore

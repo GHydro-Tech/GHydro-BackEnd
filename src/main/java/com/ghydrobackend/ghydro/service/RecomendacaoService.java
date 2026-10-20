@@ -5,6 +5,7 @@ import com.ghydrobackend.ghydro.model.Recomendacao;
 import com.ghydrobackend.ghydro.model.enums.StatusRecomendacao;
 import com.ghydrobackend.ghydro.repository.PlantioRepository;
 import com.ghydrobackend.ghydro.repository.RecomendacaoRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,16 @@ public class RecomendacaoService {
     @Autowired
     private PlantioRepository plantioRepository;
 
+    @Autowired
+    private FarmAccessService farmAccessService;
+
     public List<Recomendacao> listarRecomendacao() {
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of()
+                    : recomendacaoRepository.findAllByPlantioSetorPropriedadeProprietarioIdIn(ids);
+        }
         return recomendacaoRepository.findAll();
     }
 

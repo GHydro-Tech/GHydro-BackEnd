@@ -4,6 +4,7 @@ import com.ghydrobackend.ghydro.model.ConfiguracaoCusto;
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.repository.ConfiguracaoCustoRepository;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,16 @@ public class ConfiguracaoCustoService {
     @Autowired
     private PropriedadeRepository propriedadeRepository;
 
+    @Autowired
+    private FarmAccessService farmAccessService;
+
     public List<ConfiguracaoCusto> listarConfiguracaoCusto() {
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of()
+                    : custoRepository.findAllByPropriedadeProprietarioIdIn(ids);
+        }
         return custoRepository.findAll();
     }
 

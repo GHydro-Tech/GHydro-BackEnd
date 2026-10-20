@@ -1,20 +1,27 @@
 package com.ghydrobackend.ghydro.service;
 
+import com.ghydrobackend.ghydro.dto.IndicadoresPropriedadeDTO;
+import com.ghydrobackend.ghydro.dto.EstacaoReferenciaDTO;
+import com.ghydrobackend.ghydro.model.LeituraSensor;
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Proprietario;
-import com.ghydrobackend.ghydro.model.Usuario;
-import com.ghydrobackend.ghydro.model.enums.UserRole;
+import com.ghydrobackend.ghydro.model.Sensor;
+import com.ghydrobackend.ghydro.model.enums.TipoSensor;
+import com.ghydrobackend.ghydro.model.enums.UnidadeMedida;
+import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
+import com.ghydrobackend.ghydro.repository.EstacaoMetereologicaRepository;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
 import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
+import com.ghydrobackend.ghydro.repository.SensorRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException; // Use javax.persistence.* se estiver no Spring Boot 2.x
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 public class PropriedadeService {
@@ -25,46 +32,66 @@ public class PropriedadeService {
     @Autowired
     private ProprietarioRepository proprietarioRepository;
 
+    @Autowired
+    private SensorRepository sensorRepository;
+
+    @Autowired
+    private LeituraSensorRepository leituraSensorRepository;
+
+    @Autowired
+    private EstacaoMetereologicaRepository estacaoMetereologicaRepository;
+
+    @Autowired
+    private FarmAccessService farmAccessService;
+
 
     public List<Propriedade> listarPropriedade() {
-        // 1. Pega o usuário que está logado no momento
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        // 2. Verifica se a role é PRODUTOR
-        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
-            // Se for produtor, mas ainda não tem uma entidade Proprietario vinculada a ele, retorna lista vazia
-            if (usuarioLogado.getProprietario() == null) {
-                return Collections.emptyList();
-            }
-            // Retorna apenas as propriedades dele usando o método que já existe no seu repositório
-            return propriedadeRepository.findAllByProprietario(usuarioLogado.getProprietario());
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of() : propriedadeRepository.findAllByProprietarioIdIn(ids);
         }
-
-        // 3. Se for ADMIN ou TECNICO, retorna tudo
         return propriedadeRepository.findAll();
     }
 
     public Propriedade buscarPorId(Long id) {
-        // 1. Busca a propriedade normalmente no banco
         Propriedade propriedade = propriedadeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Propriedade não encontrada com o ID: " + id));
+        farmAccessService.assertCanAccess(propriedade);
+        return propriedade;
+    }
 
-        // 2. Pega o usuário logado
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    @Transactional(readOnly = true)
+    public List<EstacaoReferenciaDTO> buscarEstacoes(Long propriedadeId) {
+        buscarPorId(propriedadeId);
+        return estacaoMetereologicaRepository.findReferenciasByPropriedadeId(propriedadeId);
+    }
 
-        // 3. Verifica as permissões se for PRODUTOR
-        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
-            
-            // Se o usuário logado ainda não tem um Proprietario vinculado a ele, ou se o ID for diferente
-            if (usuarioLogado.getProprietario() == null || 
-                !propriedade.getProprietario().getId().equals(usuarioLogado.getProprietario().getId())) {
-                
-                // Dispara um erro 403 Forbidden
-                throw new AccessDeniedException("Acesso negado. Você não tem permissão para acessar esta propriedade.");
+    @Transactional(readOnly = true)
+    public IndicadoresPropriedadeDTO buscarIndicadores(Long propriedadeId) {
+        buscarPorId(propriedadeId);
+
+        double somaBateria = 0;
+        int quantidadeBateria = 0;
+        for (Sensor sensor : sensorRepository.findAllBySetorPropriedadeId(propriedadeId)) {
+            Double nivel = sensor.getNivelBateria();
+            if (nivel != null && Double.isFinite(nivel) && nivel >= 0 && nivel <= 100) {
+                somaBateria += nivel;
+                quantidadeBateria++;
+            }
+        }
+        Double bateriaMedia = quantidadeBateria == 0 ? null : somaBateria / quantidadeBateria;
+
+        for (LeituraSensor leitura : leituraSensorRepository.findLeiturasPorPropriedadeTipoEUnidade(
+                propriedadeId, TipoSensor.UMIDADE, UnidadeMedida.PORCENTAGEM,
+                LocalDateTime.now(), PageRequest.of(0, 1))) {
+            double valor = leitura.getValorTratado();
+            if (Double.isFinite(valor) && valor >= 0 && valor <= 100) {
+                return new IndicadoresPropriedadeDTO(bateriaMedia, valor, leitura.getTimestamp());
             }
         }
 
-        return propriedade;
+        return new IndicadoresPropriedadeDTO(bateriaMedia, null, null);
     }
 
     @Transactional

@@ -2,6 +2,7 @@ package com.ghydrobackend.ghydro.service;
 
 import com.ghydrobackend.ghydro.model.TipoSolo;
 import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
+import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,16 @@ public class TipoSoloService {
     @Autowired
     private TipoSoloRepository tipoSoloRepository;
 
+    @Autowired
+    private FarmAccessService farmAccessService;
+
     public List<TipoSolo> listarTipoSolo() {
+        var usuario = farmAccessService.currentUser();
+        if (farmAccessService.isProducer(usuario)) {
+            var ids = farmAccessService.allowedOwnerIds(usuario);
+            return ids.isEmpty() ? List.of()
+                    : tipoSoloRepository.findDistinctBySetoresPropriedadeProprietarioIdIn(ids);
+        }
         return tipoSoloRepository.findAll();
     }
 
