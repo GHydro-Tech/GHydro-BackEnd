@@ -69,7 +69,6 @@ public class FuncionarioService {
         // 2. Instancia o perfil do Funcionario
         Funcionario funcionario = new Funcionario();
         funcionario.setNomeFuncionario(dto.nomeFuncionario());
-        funcionario.setDataNascimentoFuncionario(dto.dataNascimentoFuncionario());
         funcionario.setCpfFuncionario(cpfLimpo);
         funcionario.setTelefoneFuncionario(dto.telefoneFuncionario());
         funcionario.setUsuario(usuario);
@@ -92,7 +91,6 @@ public class FuncionarioService {
 
         // 1. Atualiza dados do Funcionario
         funcionarioExistente.setNomeFuncionario(dto.nomeFuncionario());
-        funcionarioExistente.setDataNascimentoFuncionario(dto.dataNascimentoFuncionario());
         funcionarioExistente.setCpfFuncionario(cpfLimpo);
         funcionarioExistente.setTelefoneFuncionario(dto.telefoneFuncionario());
 

@@ -15,9 +15,7 @@ public record FuncionarioRequestDTO(
     @NotBlank(message = "O CPF é obrigatório") 
     String cpfFuncionario,
 
-    @NotNull(message = "A data de nascimento é obrigatória")
-    LocalDate dataNascimentoFuncionario,
-
+    @NotNull(message = "O telefone é obrigatório")
     String telefoneFuncionario,
 
     @NotNull(message = "A role de acesso é obrigatória") 

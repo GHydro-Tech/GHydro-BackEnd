@@ -35,9 +35,6 @@ public class Funcionario{
     @Column(nullable = false, unique = true, length = 14)
     private String cpfFuncionario;
 
-    @Column(nullable = false)
-    private LocalDate dataNascimentoFuncionario;
-
     @Column(length = 20)
     private String telefoneFuncionario;
 
