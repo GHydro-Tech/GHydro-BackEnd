@@ -1,3 +1,4 @@
+
 package com.ghydrobackend.ghydro.repository;
 
 import com.ghydrobackend.ghydro.model.Proprietario;
@@ -9,18 +10,35 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SensorRepository extends JpaRepository<Sensor, Long>{
+public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
-    // Sensor -> Setor -> Propriedade -> Proprietario
-    List<Sensor> findAllBySetorPropriedadeProprietario(Proprietario proprietario);
+    // Métodos originais
+    List<Sensor> findAllBySetorPropriedadeProprietario(
+            Proprietario proprietario);
 
-    // ADMIN: busca todos os sensores de um setor
     List<Sensor> findAllBySetorId(Long setorId);
 
-    // PRODUTOR: busca sensores do setor, validando o proprietário
     List<Sensor> findAllBySetorIdAndSetorPropriedadeProprietario(
             Long setorId,
             Proprietario proprietario
     );
-    
+
+    // NOVO - Todos os sensores de propriedades ativas
+    List<Sensor> findAllBySetorPropriedadeAtivoTrue();
+
+    // NOVO - Sensores ativos de um proprietário
+    List<Sensor> findAllBySetorPropriedadeProprietarioAndSetorPropriedadeAtivoTrue(
+            Proprietario proprietario
+    );
+
+    // NOVO - Sensores de um setor cuja propriedade está ativa
+    List<Sensor> findAllBySetorIdAndSetorPropriedadeAtivoTrue(
+            Long setorId
+    );
+
+    // NOVO - Sensores de setor ativo pertencente ao produtor
+    List<Sensor> findAllBySetorIdAndSetorPropriedadeProprietarioAndSetorPropriedadeAtivoTrue(
+            Long setorId,
+            Proprietario proprietario
+    );
 }

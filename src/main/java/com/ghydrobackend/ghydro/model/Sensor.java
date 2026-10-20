@@ -1,3 +1,4 @@
+
 package com.ghydrobackend.ghydro.model;
 
 import java.time.LocalDateTime;
@@ -22,6 +23,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,29 +36,36 @@ import lombok.Setter;
 @Entity
 @Table(name = "Sensor")
 public class Sensor {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ElementCollection 
+    @ElementCollection
     @Enumerated(EnumType.STRING)
     private List<TipoSensor> tipos;
 
     @Enumerated(EnumType.STRING)
     @Column
     private StatusSensor status;
-    
-    @Column(name ="dataInstalacao")
-    private LocalDateTime dataInstalacao; 
 
-    @Column(name ="nivelBateria")
+    @Column(name = "dataInstalacao")
+    private LocalDateTime dataInstalacao;
+
+    @Column(name = "nivelBateria")
     private Double nivelBateria;
 
+    // Setor ao qual o sensor pertence
     @ManyToOne
     @JoinColumn(name = "setor_id")
     private Setor setor;
 
-    @OneToMany(mappedBy = "sensor", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    // Excluir leituras quando o sensor for excluído
+    @OneToMany(
+            mappedBy = "sensor",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL
+    )
     @JsonIgnore
     private List<LeituraSensor> leituras = new ArrayList<>();
 }
