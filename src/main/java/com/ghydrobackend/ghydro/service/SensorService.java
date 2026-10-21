@@ -4,6 +4,8 @@ package com.ghydrobackend.ghydro.service;
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.StatusSensor;
+import com.ghydrobackend.ghydro.model.enums.TipoSensor;
 import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.SensorRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -150,6 +153,7 @@ public class SensorService {
 
         if (sensorAtualizado.getSetor() != null) {
             carregarSetor(sensorAtualizado);
+
             sensorExistente.setSetor(
                     sensorAtualizado.getSetor()
             );
@@ -157,12 +161,17 @@ public class SensorService {
 
         sensorExistente.setTipos(sensorAtualizado.getTipos());
         sensorExistente.setStatus(sensorAtualizado.getStatus());
+
         sensorExistente.setDataInstalacao(
                 sensorAtualizado.getDataInstalacao()
         );
-        sensorExistente.setNivelBateria(
-                sensorAtualizado.getNivelBateria()
-        );
+
+        // Só atualiza a bateria se um valor for informado.
+        if (sensorAtualizado.getNivelBateria() != null) {
+            sensorExistente.setNivelBateria(
+                    sensorAtualizado.getNivelBateria()
+            );
+        }
 
         return sensorRepository.save(sensorExistente);
     }
@@ -275,4 +284,23 @@ public class SensorService {
             );
         }
     }
+
+
+    public List<TipoSensor> listarTiposSensor() {
+        return Arrays.asList(TipoSensor.values());
+    }
+
+    public List<StatusSensor> listarStatusSensor() {
+        return Arrays.asList(StatusSensor.values());
+    }
+
+    @Transactional
+    public Sensor alterarStatus(Long id, StatusSensor novoStatus) {
+        Sensor sensor = buscarPorId(id);
+
+        sensor.setStatus(novoStatus);
+
+        return sensorRepository.save(sensor);
+    }
+
 }
