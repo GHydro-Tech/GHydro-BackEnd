@@ -52,7 +52,7 @@ public class Sensor {
     @Column(name = "dataInstalacao")
     private LocalDateTime dataInstalacao;
 
-    @Column(name = "nivelBateria")
+    @Column(name = "nivelBateria", nullable = true)
     private Double nivelBateria;
 
     // Setor ao qual o sensor pertence

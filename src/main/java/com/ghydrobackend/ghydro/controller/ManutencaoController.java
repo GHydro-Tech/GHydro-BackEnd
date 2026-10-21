@@ -1,6 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
 import com.ghydrobackend.ghydro.model.Manutencao;
+import com.ghydrobackend.ghydro.model.enums.TipoManutencao;
 import com.ghydrobackend.ghydro.service.ManutencaoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("admin/manutencao") // URL isolada para indicar que é área administrativa
+@RequestMapping("manutencao") // URL isolada para indicar que é área administrativa
 @CrossOrigin("*")
 @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')") // Tranca TODAS as rotas desta classe!
 public class ManutencaoController {
@@ -33,6 +34,11 @@ public class ManutencaoController {
         return manutencaoService.buscarPorEquipamento(id, tipo);
     }
 
+    @GetMapping("/tipos")
+    public List<TipoManutencao> listarTiposManutencao() {
+        return manutencaoService.listarTiposManutencao();
+    }
+
     @PutMapping("/{id}")
     public Manutencao atualizarManutencao(@PathVariable Long id, @RequestBody Manutencao manutencao) {
         return manutencaoService.atualizarManutencao(id, manutencao);
@@ -41,5 +47,16 @@ public class ManutencaoController {
     @DeleteMapping("/{id}")
     public void deletarManutencao(@PathVariable Long id) {
         manutencaoService.deletarManutencao(id);
+    }
+
+    @GetMapping("/equipamento/{id}")
+    public List<Manutencao> listarPorEquipamento(
+            @PathVariable Long id,
+            @RequestParam String tipoEquipamento) {
+
+        return manutencaoService.listarPorEquipamento(
+                id,
+                tipoEquipamento
+        );
     }
 }
