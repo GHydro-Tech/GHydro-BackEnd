@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ghydrobackend.ghydro.dto.AuthenticationDTO;
 import com.ghydrobackend.ghydro.dto.LoginResponseDTO;
+import com.ghydrobackend.ghydro.dto.ProfileResponseDTO;
 import com.ghydrobackend.ghydro.dto.RegisterDTO;
 import com.ghydrobackend.ghydro.model.Funcionario;
 import com.ghydrobackend.ghydro.model.Proprietario;
@@ -30,7 +31,6 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("auth")
-@CrossOrigin("*")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -52,6 +52,19 @@ public class AuthController {
         this.funcionarioRepository = funcionarioRepository;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ProfileResponseDTO> me(Authentication authentication) {
+        Usuario usuario = (Usuario) authentication.getPrincipal();
+        Proprietario proprietario = usuario.getProprietario();
+        String nome = proprietario == null ? null : proprietario.getNome();
+        if (nome == null || nome.isBlank()) {
+            nome = usuario.getEmail();
+        }
+        return ResponseEntity.ok(new ProfileResponseDTO(
+                usuario.getId(), nome, usuario.getEmail(), usuario.getRole(),
+                proprietario == null ? null : proprietario.getCpf()));
     }
 
     @PostMapping("/login")
