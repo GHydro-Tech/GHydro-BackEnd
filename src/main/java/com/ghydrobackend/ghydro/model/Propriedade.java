@@ -40,6 +40,10 @@ public class Propriedade {
     @Column(name ="localizacao")
     private String localizacao;
 
+    // Novo campo para controlar a ativação
+    @Column(name = "ativo", nullable = false)
+    private Boolean ativo = true;
+
     @OneToOne(mappedBy = "propriedade", cascade = CascadeType.ALL)
     @JsonIgnore
     private ConfiguracaoCusto configuracaoCusto;

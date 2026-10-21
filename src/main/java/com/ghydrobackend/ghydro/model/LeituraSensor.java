@@ -47,4 +47,7 @@ public class LeituraSensor {
     @Enumerated(EnumType.STRING)
     @Column
     private UnidadeMedida unidadeMedida;
+
+    @Column(name = "bateria_porcentagem")
+    private double bateria_porcentagem;
 }

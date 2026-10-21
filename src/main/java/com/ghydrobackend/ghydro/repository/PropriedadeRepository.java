@@ -18,4 +18,16 @@ public interface PropriedadeRepository extends JpaRepository<Propriedade, Long>{
     // Busca propriedades onde o proprietário é "X"
     List<Propriedade> findAllByProprietario(Proprietario proprietario);
 
+    // NOVO - Lista somente propriedades ativas
+    List<Propriedade> findByAtivoTrue();
+
+    // NOVO - Lista propriedades ativas do produtor
+    List<Propriedade> findAllByProprietarioAndAtivoTrue(
+            Proprietario proprietario
+    );
+
+
+    List<Propriedade> findByAtivoFalse();
+
+
 }

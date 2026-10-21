@@ -120,4 +120,8 @@ public class ConfiguracaoCustoService {
 
         c.setPropriedade(prop);
     }
+
+    public ConfiguracaoCusto buscarPorPropriedade(Long propriedadeId) {
+        return custoRepository.findByPropriedadeId(propriedadeId);
+    }
 }

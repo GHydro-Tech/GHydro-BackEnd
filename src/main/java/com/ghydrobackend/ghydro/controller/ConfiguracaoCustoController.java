@@ -47,5 +47,11 @@ public class ConfiguracaoCustoController {
     public void deletarConfiguracaoCusto(@PathVariable Long id){
         configuracaoCustoService.deletarConfiguracaoCusto(id);
     }
+
+    @GetMapping("/propriedade/{propriedadeId}")
+    @PreAuthorize("isAuthenticated()")
+    public ConfiguracaoCusto buscarPorPropriedade(@PathVariable Long propriedadeId) {
+        return configuracaoCustoService.buscarPorPropriedade(propriedadeId);
+    }
     
 }
