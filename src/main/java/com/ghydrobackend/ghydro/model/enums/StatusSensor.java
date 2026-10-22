@@ -3,5 +3,6 @@ package com.ghydrobackend.ghydro.model.enums;
 public enum StatusSensor {
     ATIVO,
     INATIVO,
-    MANUTENCAO
+    MANUTENCAO,
+    SEM_RESPOSTA
 }

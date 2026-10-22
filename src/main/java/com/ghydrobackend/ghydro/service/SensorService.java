@@ -303,4 +303,8 @@ public class SensorService {
         return sensorRepository.save(sensor);
     }
 
+    public Sensor buscarSensorPorId(Long id) {
+        return sensorRepository.findById(id).orElse(null);
+    }
+
 }
