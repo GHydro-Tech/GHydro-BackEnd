@@ -71,6 +71,23 @@ public class SensorController {
         return sensorService.atualizarSensor(id, sensor);
     }
 
+
+    // BUSCAR SENSOR PELO ID
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Sensor> buscarSensorPorId(
+            @PathVariable Long id) {
+
+        Sensor sensor = sensorService.buscarSensorPorId(id);
+
+        if (sensor == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(sensor);
+    }
+
+
     // EXCLUIR SENSOR
     @DeleteMapping({"/{id}", "/{id}/"})
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TECNICO')")
