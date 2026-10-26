@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.dto.LeituraSensorResponseDTO;
+
 @RestController
 @RequestMapping("leituraSensor")
 @CrossOrigin("*")
@@ -33,6 +35,18 @@ public class LeituraSensorController {
     public List<LeituraSensor> listarLeituraSensor(){
         return leituraSensorService.listarLeituraSensor();
     }
+
+
+    @GetMapping("/sensor/{sensorId}")
+    public List<LeituraSensorResponseDTO> listarPorSensor(
+            @PathVariable Long sensorId) {
+
+        return leituraSensorService.listarPorSensor(sensorId)
+                .stream()
+                .map(LeituraSensorResponseDTO::from)
+                .toList();
+    }
+
 
     @PutMapping("/{id}")
     public LeituraSensor atualizarLeituraSensor(@PathVariable Long id, @RequestBody LeituraSensor leituraSensor) {

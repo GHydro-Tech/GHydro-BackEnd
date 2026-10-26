@@ -19,14 +19,20 @@ public class TokenService {
     @Value("${api.security.token.secret}")
     private String secret;
 
+
     public String gerarToken(Usuario usuario) {
         try {
+            
+            String nomeExibicao = (usuario.getFuncionario() != null) 
+            ? usuario.getFuncionario().getNomeFuncionario() 
+            : usuario.getEmail();
+
             Algorithm algorithm = Algorithm.HMAC256(secret);
             return JWT.create()
                     .withIssuer("ghydro-api")
                     .withSubject(usuario.getEmail())
-                    // Colocamos a role dentro do token para facilitar no front-end!
-                    .withClaim("role", usuario.getRole().getRole()) 
+                    .withClaim("nome", nomeExibicao)
+                    .withClaim("role", usuario.getRole().name())
                     .withExpiresAt(genExpirationDate())
                     .sign(algorithm);
         } catch (JWTCreationException exception) {

@@ -11,4 +11,10 @@ public interface ManutencaoRepository extends JpaRepository<Manutencao, Long> {
     
     // Filtra o "prontuário médico" de um equipamento específico
     List<Manutencao> findByEquipamentoIdAndTipoEquipamento(Long equipamentoId, String tipoEquipamento);
+
+    List<Manutencao>
+    findByEquipamentoIdAndTipoEquipamentoOrderByDataManutencaoDescIdDesc(
+            Long equipamentoId,
+            String tipoEquipamento
+    );
 }
