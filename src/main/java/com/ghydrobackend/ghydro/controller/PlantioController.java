@@ -30,7 +30,7 @@ public class PlantioController {
 
     // CADASTRAR PLANTIO
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO', 'PRODUTOR')")
     public Plantio salvarPlantio(@RequestBody Plantio plantio) {
 
         return plantioService.salvarPlantio(plantio);
@@ -46,7 +46,7 @@ public class PlantioController {
 
     // ATUALIZAR PLANTIO
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO', 'PRODUTOR')")
     public Plantio atualizarPlantio(
             @PathVariable Long id,
             @RequestBody Plantio plantio) {
