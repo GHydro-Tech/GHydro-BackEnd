@@ -51,4 +51,8 @@ public class DispositivoIrrigacao {
     @ManyToOne
     @JoinColumn(name = "setorId", nullable = false)
     private Setor setor;
+
+    // NOVO: desativação lógica
+    @Column(name = "ativo", nullable = false)
+    private Boolean ativo = true;
 }
