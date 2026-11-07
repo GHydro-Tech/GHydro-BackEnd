@@ -19,17 +19,15 @@ import com.ghydrobackend.ghydro.dto.FuncionarioResponseDTO;
 import com.ghydrobackend.ghydro.service.FuncionarioService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/funcionarios")
-@CrossOrigin(origins = "*") // Será refatorado na Sprint de Segurança/CORS
+@CrossOrigin(origins = "*")
+@RequiredArgsConstructor 
 public class FuncionarioController {
 
     private final FuncionarioService funcionarioService;
-
-    public FuncionarioController(FuncionarioService funcionarioService) {
-        this.funcionarioService = funcionarioService;
-    }
 
     @GetMapping
     public ResponseEntity<List<FuncionarioResponseDTO>> listarTodos() {

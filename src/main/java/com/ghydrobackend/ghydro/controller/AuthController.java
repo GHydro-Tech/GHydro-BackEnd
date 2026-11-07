@@ -25,10 +25,12 @@ import com.ghydrobackend.ghydro.security.TokenService;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("auth")
 @CrossOrigin("*")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -37,20 +39,6 @@ public class AuthController {
     private final FuncionarioRepository funcionarioRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
-
-    public AuthController(AuthenticationManager authenticationManager,
-                          UsuarioRepository usuarioRepository,
-                          ProprietarioRepository proprietarioRepository,
-                          FuncionarioRepository funcionarioRepository,
-                          TokenService tokenService,
-                          PasswordEncoder passwordEncoder) {
-        this.authenticationManager = authenticationManager;
-        this.usuarioRepository = usuarioRepository;
-        this.proprietarioRepository = proprietarioRepository;
-        this.funcionarioRepository = funcionarioRepository;
-        this.tokenService = tokenService;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @PostMapping("/login")
     public ResponseEntity login(@Valid @RequestBody AuthenticationDTO data) {

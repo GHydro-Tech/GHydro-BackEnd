@@ -1,21 +1,21 @@
 package com.ghydrobackend.ghydro.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.ghydrobackend.ghydro.model.EstacaoMetereologica;
 import com.ghydrobackend.ghydro.repository.EstacaoMetereologicaRepository;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class EstacaoMetereologicaService {
 
-    @Autowired
-    private EstacaoMetereologicaRepository estacaoMetereologicaRepository;
-
-    @Autowired
-    private PropriedadeRepository propriedadeRepository;
+    private final EstacaoMetereologicaRepository estacaoMetereologicaRepository;
+    private final PropriedadeRepository propriedadeRepository;
 
     public EstacaoMetereologica buscarPorId(Long id) {
         return estacaoMetereologicaRepository.findById(id).orElseThrow(() -> new RuntimeException("EstacaoMetereologica não encontrado com o ID: " + id));

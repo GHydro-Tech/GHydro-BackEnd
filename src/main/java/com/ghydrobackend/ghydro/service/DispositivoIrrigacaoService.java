@@ -1,38 +1,32 @@
 
 package com.ghydrobackend.ghydro.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.DispositivoIrrigacao;
 import com.ghydrobackend.ghydro.model.HistoricoStatusDispositivo;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.model.Usuario;
-
 import com.ghydrobackend.ghydro.repository.DispositivoIrrigacaoRepository;
 import com.ghydrobackend.ghydro.repository.HistoricoStatusDispositivoRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class DispositivoIrrigacaoService {
 
-    @Autowired
-    private DispositivoIrrigacaoRepository dispositivoRepository;
 
-    @Autowired
-    private HistoricoStatusDispositivoRepository historicoRepository;
-
-    @Autowired
-    private SetorRepository setorRepository;
-
-    @Autowired
-    private PropriedadeService propriedadeService;
+    private final DispositivoIrrigacaoRepository dispositivoRepository;
+    private final HistoricoStatusDispositivoRepository historicoRepository;
+    private final SetorRepository setorRepository;
+    private final PropriedadeService propriedadeService;
 
     // ========================================
     // LISTAGEM

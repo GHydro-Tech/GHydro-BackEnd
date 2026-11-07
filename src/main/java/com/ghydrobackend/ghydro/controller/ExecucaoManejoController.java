@@ -1,11 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
-import com.ghydrobackend.ghydro.model.ExecucaoManejo;
-import com.ghydrobackend.ghydro.service.ExecucaoManejoService;
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +12,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.model.ExecucaoManejo;
+import com.ghydrobackend.ghydro.service.ExecucaoManejoService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("execucaoManejo")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class ExecucaoManejoController {
 
-    @Autowired
-    private ExecucaoManejoService execucaoManejoService;
+    private final ExecucaoManejoService execucaoManejoService;
 
     @PostMapping
     public ExecucaoManejo salvarExecucaoManejo(@RequestBody ExecucaoManejo execucaoManejo){

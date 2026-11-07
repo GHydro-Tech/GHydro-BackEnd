@@ -1,25 +1,25 @@
 package com.ghydrobackend.ghydro.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.EstacaoMetereologica;
 import com.ghydrobackend.ghydro.model.LeituraClimatica;
 import com.ghydrobackend.ghydro.repository.EstacaoMetereologicaRepository;
 import com.ghydrobackend.ghydro.repository.LeituraClimaticaRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class LeituraClimaticaService {
 
-    @Autowired
-    private LeituraClimaticaRepository leituraRepository;
-
-    @Autowired
-    private EstacaoMetereologicaRepository estacaoRepository;
+    private final LeituraClimaticaRepository leituraRepository;
+    private final EstacaoMetereologicaRepository estacaoRepository;
 
     public List<LeituraClimatica> listarLeituraClimatica() {
         return leituraRepository.findAll();

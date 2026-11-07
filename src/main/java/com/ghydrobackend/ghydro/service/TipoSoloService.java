@@ -1,19 +1,21 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.TipoSolo;
-import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.ghydrobackend.ghydro.model.TipoSolo;
+import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class TipoSoloService {
 
-    @Autowired
-    private TipoSoloRepository tipoSoloRepository;
+    private final TipoSoloRepository tipoSoloRepository;
 
     public List<TipoSolo> listarTipoSolo() {
         return tipoSoloRepository.findAll();

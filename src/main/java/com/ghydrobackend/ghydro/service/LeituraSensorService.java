@@ -1,26 +1,27 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.LeituraSensor;
-import com.ghydrobackend.ghydro.model.Sensor;
-import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
-import com.ghydrobackend.ghydro.repository.SensorRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import com.ghydrobackend.ghydro.model.enums.StatusSensor;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.ghydrobackend.ghydro.model.LeituraSensor;
+import com.ghydrobackend.ghydro.model.Sensor;
+import com.ghydrobackend.ghydro.model.enums.StatusSensor;
+import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
+import com.ghydrobackend.ghydro.repository.SensorRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor 
 public class LeituraSensorService {
 
-    @Autowired
-    private LeituraSensorRepository leituraSensorRepository;
-
-    @Autowired
-    private SensorRepository sensorRepository;
+    
+    private final LeituraSensorRepository leituraSensorRepository;
+    private final SensorRepository sensorRepository;
 
     public List<LeituraSensor> listarLeituraSensor() {
         return leituraSensorRepository.findAll();

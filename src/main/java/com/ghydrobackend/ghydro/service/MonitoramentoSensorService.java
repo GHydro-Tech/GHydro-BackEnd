@@ -1,27 +1,26 @@
 
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Sensor;
-import com.ghydrobackend.ghydro.model.enums.StatusSensor;
-import com.ghydrobackend.ghydro.repository.SensorRepository;
-import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
+import java.time.LocalDateTime;
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Sensor;
+import com.ghydrobackend.ghydro.model.enums.StatusSensor;
+import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
+import com.ghydrobackend.ghydro.repository.SensorRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class MonitoramentoSensorService {
 
-    @Autowired
-    private SensorRepository sensorRepository;
-
-    @Autowired
-    private LeituraSensorRepository leituraSensorRepository;
+    private final SensorRepository sensorRepository;
+    private final LeituraSensorRepository leituraSensorRepository;
 
     @Scheduled(fixedDelay = 300000)
     @Transactional

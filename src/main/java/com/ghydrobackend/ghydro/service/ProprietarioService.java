@@ -15,21 +15,15 @@ import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class ProprietarioService {
 
     private final ProprietarioRepository proprietarioRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-
-    public ProprietarioService(ProprietarioRepository proprietarioRepository,
-                               UsuarioRepository usuarioRepository,
-                               PasswordEncoder passwordEncoder) {
-        this.proprietarioRepository = proprietarioRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Transactional(readOnly = true)
     public List listarProprietarios() {

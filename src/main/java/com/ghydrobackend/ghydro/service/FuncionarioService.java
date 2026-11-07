@@ -14,21 +14,15 @@ import com.ghydrobackend.ghydro.repository.FuncionarioRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class FuncionarioService {
 
     private final FuncionarioRepository funcionarioRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-
-    public FuncionarioService(FuncionarioRepository funcionarioRepository,
-                              UsuarioRepository usuarioRepository,
-                              PasswordEncoder passwordEncoder) {
-        this.funcionarioRepository = funcionarioRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Transactional(readOnly = true)
     public List listarFuncionarios() {
