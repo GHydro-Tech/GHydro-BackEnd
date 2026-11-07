@@ -1,7 +1,5 @@
 package com.ghydrobackend.ghydro.dto;
 
-import java.time.LocalDate;
-
 import com.ghydrobackend.ghydro.model.enums.UserRole;
 
 import jakarta.validation.constraints.Email;
