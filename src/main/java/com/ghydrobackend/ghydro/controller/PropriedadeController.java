@@ -1,12 +1,7 @@
-
 package com.ghydrobackend.ghydro.controller;
-
-import com.ghydrobackend.ghydro.model.Propriedade;
-import com.ghydrobackend.ghydro.service.PropriedadeService;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -20,13 +15,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.model.Propriedade;
+import com.ghydrobackend.ghydro.service.PropriedadeService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/propriedade")
 @CrossOrigin("*")
+@RequiredArgsConstructor
 public class PropriedadeController {
 
-    @Autowired
-    private PropriedadeService propriedadeService;
+    private final PropriedadeService propriedadeService;
 
     // ==========================================
     // CADASTRAR PROPRIEDADE

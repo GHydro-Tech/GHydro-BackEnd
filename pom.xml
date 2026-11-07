@@ -15,14 +15,43 @@
 	<artifactId>ghydro</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>ghydro</name>
-	<description>Demo project for Spring Boot</description>
-	<url/>
+	<description>Backend for GHydro application</description>
+	<url>https://github.com/GHydro-Tech/GHydro-BackEnd</url> <!-- Pode ser informado o site da GHydro futuramente -->
 	<licenses>
-		<license/>
+
+		<license/> <!-- Pode ser informado a licença do projeto futuramente -->
+
 	</licenses>
 	<developers>
-		<developer/>
-	</developers>
+
+        <developer>
+            <id>TomDaik</id>
+            <name>Pedro Queiroz Lima Barreto</name>
+            <email>pqlb1512@gmail.com</email>
+            <roles>
+                <role>Developer</role>
+            </roles>
+        </developer>
+        
+        <developer>
+            <id>SC-Alexandre</id>
+            <name>Alexandre dos Santos Cunha</name>
+            <email>alexandre.sc115@gmail.com</email>
+            <roles>
+                <role>Developer</role>
+            </roles>
+        </developer>
+        
+        <developer>
+            <id>JMauro10</id>
+            <name>Jose Mauro Moura Silva</name>
+            <email>josemaurosilva600@gmail.com</email>
+            <roles>
+                <role>Developer</role>
+            </roles>
+        </developer>
+
+    </developers>
 	<scm>
 		<connection/>
 		<developerConnection/>
