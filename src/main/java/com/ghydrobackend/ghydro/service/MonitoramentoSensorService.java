@@ -23,6 +23,7 @@ public class MonitoramentoSensorService {
     @Autowired
     private LeituraSensorRepository leituraSensorRepository;
 
+    // Executa a cada 5 minutos
     @Scheduled(fixedDelay = 300000)
     @Transactional
     public void verificarSensoresSemResposta() {
@@ -34,17 +35,22 @@ public class MonitoramentoSensorService {
 
         for (Sensor sensor : sensores) {
 
-            // Somente sensores ativos são monitorados
-            if (sensor.getStatus() != StatusSensor.ATIVO) {
+            StatusSensor statusAtual = sensor.getStatus();
+
+            // Não alterar sensores em manutenção ou inativos
+            if (statusAtual != StatusSensor.ATIVO &&
+                    statusAtual != StatusSensor.SEM_RESPOSTA) {
                 continue;
             }
 
+            // Busca a última leitura registrada
             LocalDateTime ultimaLeitura =
                     leituraSensorRepository.buscarUltimaLeitura(
                             sensor.getId()
                     );
 
-            // Sensor sem leituras: utiliza data de instalação
+            // Caso nunca tenha enviado leituras,
+            // considera a data de instalação
             if (ultimaLeitura == null) {
                 ultimaLeitura = sensor.getDataInstalacao();
             }
@@ -53,16 +59,35 @@ public class MonitoramentoSensorService {
                 continue;
             }
 
-            // Se passou 6 horas sem enviar dados
-            if (!ultimaLeitura.isAfter(limite)) {
+            // Verifica se a última leitura está
+            // dentro do intervalo de 6 horas
+            boolean leituraRecente =
+                    ultimaLeitura.isAfter(limite);
 
-                sensor.setStatus(StatusSensor.SEM_RESPOSTA);
+            // SENSOR VOLTOU A TRANSMITIR
+            if (leituraRecente &&
+                    statusAtual == StatusSensor.SEM_RESPOSTA) {
 
+                sensor.setStatus(StatusSensor.ATIVO);
                 sensorRepository.save(sensor);
 
                 System.out.println(
-                        "Sensor #" + sensor.getId()
-                                + " alterado para SEM_RESPOSTA."
+                        "Sensor #" + sensor.getId() +
+                                " voltou a transmitir. Status: ATIVO."
+                );
+            }
+
+            // SENSOR PAROU DE TRANSMITIR
+            else if (!leituraRecente &&
+                    statusAtual == StatusSensor.ATIVO) {
+
+                sensor.setStatus(StatusSensor.SEM_RESPOSTA);
+                sensorRepository.save(sensor);
+
+                System.out.println(
+                        "Sensor #" + sensor.getId() +
+                                " está há 6 horas sem transmitir. " +
+                                "Status: SEM_RESPOSTA."
                 );
             }
         }
