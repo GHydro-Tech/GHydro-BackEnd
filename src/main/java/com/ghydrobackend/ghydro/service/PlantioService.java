@@ -1,44 +1,37 @@
 
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Cultura;
-import com.ghydrobackend.ghydro.model.Plantio;
-import com.ghydrobackend.ghydro.model.Setor;
-import com.ghydrobackend.ghydro.model.Usuario;
-import com.ghydrobackend.ghydro.model.enums.StatusPlantio;
-import com.ghydrobackend.ghydro.model.enums.UserRole;
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
-import com.ghydrobackend.ghydro.repository.CulturaRepository;
-import com.ghydrobackend.ghydro.repository.PlantioRepository;
-import com.ghydrobackend.ghydro.repository.UsuarioRepository;
-
-import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.Collections;
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Cultura;
+import com.ghydrobackend.ghydro.model.Plantio;
+import com.ghydrobackend.ghydro.model.Setor;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.StatusPlantio;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
+import com.ghydrobackend.ghydro.repository.CulturaRepository;
+import com.ghydrobackend.ghydro.repository.PlantioRepository;
+import com.ghydrobackend.ghydro.repository.UsuarioRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class PlantioService {
 
-    @Autowired
-    private PlantioRepository plantioRepository;
-
-    @Autowired
-    private CulturaRepository culturaRepository;
-
-    @Autowired
-    private SetorService setorService;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final PlantioRepository plantioRepository;
+    private final CulturaRepository culturaRepository;
+    private final SetorService setorService;
+    private final UsuarioRepository usuarioRepository;
 
     // ==========================================
     // USUÁRIO LOGADO

@@ -1,5 +1,11 @@
 package com.ghydrobackend.ghydro.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.Plantio;
 import com.ghydrobackend.ghydro.model.Recomendacao;
 import com.ghydrobackend.ghydro.model.enums.StatusRecomendacao;
@@ -7,21 +13,14 @@ import com.ghydrobackend.ghydro.repository.PlantioRepository;
 import com.ghydrobackend.ghydro.repository.RecomendacaoRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class RecomendacaoService {
 
-    @Autowired
-    private RecomendacaoRepository recomendacaoRepository;
-
-    @Autowired
-    private PlantioRepository plantioRepository;
+    private final RecomendacaoRepository recomendacaoRepository;
+    private final PlantioRepository plantioRepository;
 
     public List<Recomendacao> listarRecomendacao() {
         return recomendacaoRepository.findAll();

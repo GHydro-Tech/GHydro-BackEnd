@@ -3,8 +3,6 @@ package com.ghydrobackend.ghydro.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,17 +13,16 @@ import com.ghydrobackend.ghydro.repository.ExecucaoManejoRepository;
 import com.ghydrobackend.ghydro.repository.PlantioRepository;
 import com.ghydrobackend.ghydro.repository.RecomendacaoRepository;
 
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor 
 public class ExecucaoManejoService {
 
-    @Autowired
-    private ExecucaoManejoRepository execucaoRepository;
-
-    @Autowired
-    private PlantioRepository plantioRepository;
-
-    @Autowired
-    private RecomendacaoRepository recomendacaoRepository;
+    private final ExecucaoManejoRepository execucaoRepository;
+    private final PlantioRepository plantioRepository;
+    private final RecomendacaoRepository recomendacaoRepository;
 
     public List<ExecucaoManejo> listarExecucaoManejo() {
         return execucaoRepository.findAll();

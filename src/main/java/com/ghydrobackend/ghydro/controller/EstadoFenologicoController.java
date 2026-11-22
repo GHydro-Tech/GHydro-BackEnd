@@ -1,11 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
-import com.ghydrobackend.ghydro.model.EstadoFenologico;
-import com.ghydrobackend.ghydro.service.EstadoFenologicoService;
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,13 +13,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.model.EstadoFenologico;
+import com.ghydrobackend.ghydro.service.EstadoFenologicoService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("estadoFenologico")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class EstadoFenologicoController {
 
-    @Autowired
-    private EstadoFenologicoService estadoFenologicoService;
+    private final EstadoFenologicoService estadoFenologicoService;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")

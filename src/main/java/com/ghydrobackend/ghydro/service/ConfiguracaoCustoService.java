@@ -1,24 +1,25 @@
 package com.ghydrobackend.ghydro.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.ConfiguracaoCusto;
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.repository.ConfiguracaoCustoRepository;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class ConfiguracaoCustoService {
 
-    @Autowired
-    private ConfiguracaoCustoRepository custoRepository;
+    private final ConfiguracaoCustoRepository custoRepository;
 
-    @Autowired
-    private PropriedadeRepository propriedadeRepository;
+    private final PropriedadeRepository propriedadeRepository;
 
     public List<ConfiguracaoCusto> listarConfiguracaoCusto() {
         return custoRepository.findAll();

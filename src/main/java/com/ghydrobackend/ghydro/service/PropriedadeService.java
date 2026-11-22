@@ -1,6 +1,14 @@
 
 package com.ghydrobackend.ghydro.service;
 
+import java.util.Collections;
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Proprietario;
 import com.ghydrobackend.ghydro.model.Usuario;
@@ -10,27 +18,15 @@ import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collections;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class PropriedadeService {
 
-    @Autowired
-    private PropriedadeRepository propriedadeRepository;
-
-    @Autowired
-    private ProprietarioRepository proprietarioRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final PropriedadeRepository propriedadeRepository;
+    private final ProprietarioRepository proprietarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     // ==========================================
     // USUÁRIO LOGADO

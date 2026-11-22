@@ -1,20 +1,22 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Manutencao;
-import com.ghydrobackend.ghydro.model.enums.TipoManutencao;
-import com.ghydrobackend.ghydro.repository.ManutencaoRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
+import com.ghydrobackend.ghydro.model.Manutencao;
+import com.ghydrobackend.ghydro.model.enums.TipoManutencao;
+import com.ghydrobackend.ghydro.repository.ManutencaoRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor 
 public class ManutencaoService {
 
-    @Autowired
-    private ManutencaoRepository manutencaoRepository;
+    private final ManutencaoRepository manutencaoRepository;
 
     public Manutencao salvarManutencao(Manutencao manutencao) {
         return manutencaoRepository.save(manutencao);

@@ -19,17 +19,15 @@ import com.ghydrobackend.ghydro.dto.ProprietarioResponseDTO;
 import com.ghydrobackend.ghydro.service.ProprietarioService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("proprietario")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class ProprietarioController {
 
     private final ProprietarioService proprietarioService;
-
-    public ProprietarioController(ProprietarioService proprietarioService) {
-        this.proprietarioService = proprietarioService;
-    }
 
     @GetMapping
     public ResponseEntity<List<ProprietarioResponseDTO>> listarTodos() {

@@ -1,11 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
-import com.ghydrobackend.ghydro.model.LeituraSensor;
-import com.ghydrobackend.ghydro.service.LeituraSensorService;
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,14 +13,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ghydrobackend.ghydro.dto.LeituraSensorResponseDTO;
+import com.ghydrobackend.ghydro.model.LeituraSensor;
+import com.ghydrobackend.ghydro.service.LeituraSensorService;
+
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("leituraSensor")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class LeituraSensorController {
 
-    @Autowired
-    private LeituraSensorService leituraSensorService;
+    private final LeituraSensorService leituraSensorService;
 
     @PostMapping
     public LeituraSensor salvarLeituraSensor(@RequestBody LeituraSensor leituraSensor){

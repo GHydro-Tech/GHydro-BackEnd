@@ -1,19 +1,21 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Cultura;
-import com.ghydrobackend.ghydro.repository.CulturaRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Cultura;
+import com.ghydrobackend.ghydro.repository.CulturaRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class CulturaService {
 
-    @Autowired
-    private CulturaRepository culturaRepository;
+    private final CulturaRepository culturaRepository;
 
     public List<Cultura> listarCultura() {
         return culturaRepository.findAll();

@@ -1,11 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
-import com.ghydrobackend.ghydro.model.LeituraClimatica;
-import com.ghydrobackend.ghydro.service.LeituraClimaticaService;
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +12,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.model.LeituraClimatica;
+import com.ghydrobackend.ghydro.service.LeituraClimaticaService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("leituraClimatica")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class LeituraClimaticaController {
 
-    @Autowired
-    private LeituraClimaticaService leituraClimaticaService;
+    private final LeituraClimaticaService leituraClimaticaService;
 
     @PostMapping
     public LeituraClimatica salvarLeituraClimatica(@RequestBody LeituraClimatica leituraClimatica){

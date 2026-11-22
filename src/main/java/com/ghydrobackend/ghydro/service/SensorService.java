@@ -1,6 +1,17 @@
 
 package com.ghydrobackend.ghydro.service;
 
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.model.Usuario;
@@ -11,30 +22,15 @@ import com.ghydrobackend.ghydro.repository.SensorRepository;
 import com.ghydrobackend.ghydro.repository.UsuarioRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class SensorService {
 
-    @Autowired
-    private SensorRepository sensorRepository;
-
-    @Autowired
-    private SetorService setorService;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final SensorRepository sensorRepository;
+    private final SetorService setorService;
+    private final UsuarioRepository usuarioRepository;
 
     // ==========================================
     // OBTER USUÁRIO LOGADO

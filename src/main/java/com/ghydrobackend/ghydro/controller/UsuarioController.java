@@ -17,17 +17,15 @@ import com.ghydrobackend.ghydro.dto.UsuarioResponseDTO;
 import com.ghydrobackend.ghydro.service.UsuarioService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/usuario")
 @CrossOrigin(origins = "*")
+@RequiredArgsConstructor 
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
-
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
-    }
 
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listarTodos() {

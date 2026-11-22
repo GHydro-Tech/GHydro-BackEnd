@@ -1,37 +1,32 @@
 
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Propriedade;
-import com.ghydrobackend.ghydro.model.Setor;
-import com.ghydrobackend.ghydro.model.TipoSolo;
-import com.ghydrobackend.ghydro.model.Usuario;
-import com.ghydrobackend.ghydro.model.enums.UserRole;
+import java.util.Collections;
+import java.util.List;
 
-import com.ghydrobackend.ghydro.repository.SetorRepository;
-import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
-
-import jakarta.persistence.EntityNotFoundException;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Propriedade;
+import com.ghydrobackend.ghydro.model.Setor;
+import com.ghydrobackend.ghydro.model.TipoSolo;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
+import com.ghydrobackend.ghydro.repository.SetorRepository;
+import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class SetorService {
 
-    @Autowired
-    private SetorRepository setorRepository;
-
-    @Autowired
-    private PropriedadeService propriedadeService;
-
-    @Autowired
-    private TipoSoloRepository tipoSoloRepository;
+    private final SetorRepository setorRepository;
+    private final PropriedadeService propriedadeService;
+    private final TipoSoloRepository tipoSoloRepository;
 
     // ==========================================
     // USUÁRIO LOGADO
