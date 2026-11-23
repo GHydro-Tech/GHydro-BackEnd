@@ -37,6 +37,12 @@ public class Cultura {
 
     @Column(name ="variedade")
     private String variedade;
+
+    @Column(name = "umidade_minima")
+    private Double umidadeMinima;
+
+    @Column(name = "umidade_maxima")
+    private Double umidadeMaxima;
     
     @OneToMany(mappedBy = "cultura", cascade = CascadeType.ALL)
     @OrderBy("ordemSequencia ASC")

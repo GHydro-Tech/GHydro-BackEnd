@@ -314,4 +314,22 @@ public class PlantioService {
 
         plantio.setSetor(setor);
     }
+
+    // ==========================================
+    // LISTAR PLANTIOS ATIVOS DE UM SETOR
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Plantio> listarPlantiosAtivosPorSetor(Long setorId) {
+
+        // Valida se o setor existe e se o usuário
+        // possui permissão para acessar a propriedade
+        setorService.buscarPorId(setorId);
+
+        // Busca somente os plantios em andamento
+        return plantioRepository.findAllBySetorIdAndStatusPlantio(
+                setorId,
+                StatusPlantio.EM_ANDAMENTO
+        );
+    }
 }
