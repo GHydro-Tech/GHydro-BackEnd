@@ -6,7 +6,6 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,28 +14,21 @@ import com.ghydrobackend.ghydro.model.ConfiguracaoCusto;
 import com.ghydrobackend.ghydro.model.DispositivoIrrigacao;
 import com.ghydrobackend.ghydro.model.RegistroIrrigacao;
 import com.ghydrobackend.ghydro.model.Setor;
-
 import com.ghydrobackend.ghydro.repository.ConfiguracaoCustoRepository;
 import com.ghydrobackend.ghydro.repository.DispositivoIrrigacaoRepository;
 import com.ghydrobackend.ghydro.repository.RegistroIrrigacaoRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor 
 public class RegistroIrrigacaoService {
 
-    @Autowired
-    private RegistroIrrigacaoRepository registroRepository;
-
-    @Autowired
-    private SetorService setorService;
-
-    @Autowired
-    private PropriedadeService propriedadeService;
-
-    @Autowired
-    private DispositivoIrrigacaoRepository dispositivoRepository;
-
-    @Autowired
-    private ConfiguracaoCustoRepository custoRepository;
+    private final RegistroIrrigacaoRepository registroRepository;
+    private final SetorService setorService;
+    private final PropriedadeService propriedadeService;
+    private final DispositivoIrrigacaoRepository dispositivoRepository;
+    private final ConfiguracaoCustoRepository custoRepository;
 
     // ==========================================
     // REGISTRAR IRRIGAÇÃO

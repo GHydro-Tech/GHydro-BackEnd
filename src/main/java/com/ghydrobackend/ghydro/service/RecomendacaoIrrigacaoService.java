@@ -1,43 +1,36 @@
 
 package com.ghydrobackend.ghydro.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.dto.RecomendacaoIrrigacaoDTO;
 import com.ghydrobackend.ghydro.model.Cultura;
 import com.ghydrobackend.ghydro.model.LeituraSensor;
 import com.ghydrobackend.ghydro.model.Plantio;
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.model.Setor;
-
 import com.ghydrobackend.ghydro.model.enums.StatusSensor;
 import com.ghydrobackend.ghydro.model.enums.TipoSensor;
 import com.ghydrobackend.ghydro.model.enums.UnidadeMedida;
-
 import com.ghydrobackend.ghydro.repository.LeituraSensorRepository;
 import com.ghydrobackend.ghydro.repository.SensorRepository;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class RecomendacaoIrrigacaoService {
 
-    @Autowired
-    private SetorService setorService;
-
-    @Autowired
-    private PlantioService plantioService;
-
-    @Autowired
-    private SensorRepository sensorRepository;
-
-    @Autowired
-    private LeituraSensorRepository leituraSensorRepository;
+    private final SetorService setorService;
+    private final PlantioService plantioService;
+    private final SensorRepository sensorRepository;
+    private final LeituraSensorRepository leituraSensorRepository;
 
     // ==========================================
     // LISTAR ANÁLISES POR PROPRIEDADE
