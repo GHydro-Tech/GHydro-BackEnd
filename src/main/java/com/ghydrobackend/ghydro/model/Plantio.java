@@ -45,9 +45,6 @@ public class Plantio {
     @Column(name ="dataColheitaEstimada")
     private LocalDate dataColheitaEstimada;
 
-    @Column(name = "data_colheita_real")
-    private LocalDate dataColheitaReal;
-
     @Enumerated(EnumType.STRING)
     @Column
     private StatusPlantio statusPlantio;

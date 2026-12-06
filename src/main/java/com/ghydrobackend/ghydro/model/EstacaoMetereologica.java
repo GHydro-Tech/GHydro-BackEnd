@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ghydrobackend.ghydro.model.enums.TipoEstacao;
 
 import jakarta.persistence.CascadeType;
@@ -51,11 +50,9 @@ public class EstacaoMetereologica {
     private String longitude;
 
     @Column(name ="apiKey")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String apiKey;
 
     @OneToMany(mappedBy = "estacaoMetereologica", cascade = CascadeType.ALL)
-    @JsonIgnore
     private List<LeituraClimatica> leiturasClimaticas = new ArrayList<>();
 
     @ManyToMany(mappedBy = "estacoes")

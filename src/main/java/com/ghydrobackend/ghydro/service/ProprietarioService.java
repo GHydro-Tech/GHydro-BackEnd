@@ -2,7 +2,6 @@ package com.ghydrobackend.ghydro.service;
 
 import com.ghydrobackend.ghydro.model.Proprietario;
 import com.ghydrobackend.ghydro.repository.ProprietarioRepository;
-import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,15 +15,7 @@ public class ProprietarioService {
     @Autowired
     private ProprietarioRepository proprietarioRepository;
 
-    @Autowired
-    private FarmAccessService farmAccessService;
-
     public List<Proprietario> listarProprietario() {
-        var usuario = farmAccessService.currentUser();
-        if (farmAccessService.isProducer(usuario)) {
-            var ids = farmAccessService.allowedOwnerIds(usuario);
-            return ids.isEmpty() ? List.of() : proprietarioRepository.findAllById(ids);
-        }
         return proprietarioRepository.findAll();
     }
 

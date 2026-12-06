@@ -4,17 +4,19 @@ import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.model.TipoSolo;
 import com.ghydrobackend.ghydro.model.Usuario;
-import com.ghydrobackend.ghydro.security.FarmAccessService;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
 import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class SetorService {
@@ -28,15 +30,15 @@ public class SetorService {
     @Autowired
     private TipoSoloRepository tipoSoloRepository;
 
-    @Autowired
-    private FarmAccessService farmAccessService;
-
     public List<Setor> listarSetor() {
-        Usuario usuarioLogado = farmAccessService.currentUser();
-        if (farmAccessService.isProducer(usuarioLogado)) {
-            Set<Long> ids = farmAccessService.allowedOwnerIds(usuarioLogado);
-            return ids.isEmpty() ? List.of()
-                    : setorRepository.findAllByPropriedadeProprietarioIdIn(ids);
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            if (usuarioLogado.getProprietario() == null) {
+                return Collections.emptyList();
+            }
+            // Navega Setor -> Propriedade -> Proprietario
+            return setorRepository.findAllByPropriedadeProprietario(usuarioLogado.getProprietario());
         }
 
         return setorRepository.findAll();
@@ -46,7 +48,17 @@ public class SetorService {
         Setor setor = setorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Setor não encontrado com o ID: " + id));
 
-        farmAccessService.assertCanAccess(setor.getPropriedade());
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            Long idDonoDoSetor = setor.getPropriedade().getProprietario().getId();
+            
+            if (usuarioLogado.getProprietario() == null || 
+                !idDonoDoSetor.equals(usuarioLogado.getProprietario().getId())) {
+                
+                throw new AccessDeniedException("Acesso negado. Este setor pertence a outra fazenda.");
+            }
+        }
 
         return setor;
     }

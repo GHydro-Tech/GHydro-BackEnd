@@ -4,7 +4,6 @@ import com.ghydrobackend.ghydro.model.EstacaoMetereologica;
 import com.ghydrobackend.ghydro.model.LeituraClimatica;
 import com.ghydrobackend.ghydro.repository.EstacaoMetereologicaRepository;
 import com.ghydrobackend.ghydro.repository.LeituraClimaticaRepository;
-import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,16 +21,7 @@ public class LeituraClimaticaService {
     @Autowired
     private EstacaoMetereologicaRepository estacaoRepository;
 
-    @Autowired
-    private FarmAccessService farmAccessService;
-
     public List<LeituraClimatica> listarLeituraClimatica() {
-        var usuario = farmAccessService.currentUser();
-        if (farmAccessService.isProducer(usuario)) {
-            var ids = farmAccessService.allowedOwnerIds(usuario);
-            return ids.isEmpty() ? List.of()
-                    : leituraRepository.findDistinctByEstacaoMetereologicaPropriedadesProprietarioIdIn(ids);
-        }
         return leituraRepository.findAll();
     }
 

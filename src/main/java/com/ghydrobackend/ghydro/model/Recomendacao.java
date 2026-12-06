@@ -3,7 +3,6 @@ package com.ghydrobackend.ghydro.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ghydrobackend.ghydro.model.enums.StatusRecomendacao;
 import com.ghydrobackend.ghydro.model.enums.TipoAcao;
 
@@ -67,6 +66,5 @@ public class Recomendacao {
     private LocalDateTime dataConclusao;
     
     @OneToMany(mappedBy = "recomendacao")
-    @JsonIgnore
     private List<ExecucaoManejo> execucoes;
 }

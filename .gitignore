@@ -31,6 +31,3 @@ build/
 
 ### VS Code ###
 .vscode/
-
-# Credenciais e configuração local fora do controle de versão
-.env.properties

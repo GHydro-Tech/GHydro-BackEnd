@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("cultura")
+@CrossOrigin("*")
 public class CulturaController {
     
     @Autowired

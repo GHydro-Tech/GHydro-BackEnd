@@ -2,15 +2,19 @@ package com.ghydrobackend.ghydro.service;
 
 import com.ghydrobackend.ghydro.model.Sensor;
 import com.ghydrobackend.ghydro.model.Setor;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
 import com.ghydrobackend.ghydro.repository.SensorRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
-import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -22,15 +26,17 @@ public class SensorService {
     @Autowired
     private SetorRepository setorRepository; // Necessário para validar e carregar o Setor
 
-    @Autowired
-    private FarmAccessService farmAccessService;
-
     public List<Sensor> listarSensor() {
-        var usuario = farmAccessService.currentUser();
-        if (farmAccessService.isProducer(usuario)) {
-            var ids = farmAccessService.allowedOwnerIds(usuario);
-            return ids.isEmpty() ? List.of() : sensorRepository.findAllBySetorPropriedadeProprietarioIdIn(ids);
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            if (usuarioLogado.getProprietario() == null) {
+                return Collections.emptyList();
+            }
+            // Navega Sensor -> Setor -> Propriedade -> Proprietario
+            return sensorRepository.findAllBySetorPropriedadeProprietario(usuarioLogado.getProprietario());
         }
+
         return sensorRepository.findAll();
     }
 
@@ -38,7 +44,18 @@ public class SensorService {
         Sensor sensor = sensorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Sensor não encontrado com o ID: " + id));
 
-        farmAccessService.assertCanAccess(sensor.getSetor().getPropriedade());
+        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+            Long idDonoDoSensor = sensor.getSetor().getPropriedade().getProprietario().getId();
+            
+            if (usuarioLogado.getProprietario() == null || 
+                !idDonoDoSensor.equals(usuarioLogado.getProprietario().getId())) {
+                
+                throw new AccessDeniedException("Acesso negado. Este sensor pertence a outra fazenda.");
+            }
+        }
+
         return sensor;
     }
 

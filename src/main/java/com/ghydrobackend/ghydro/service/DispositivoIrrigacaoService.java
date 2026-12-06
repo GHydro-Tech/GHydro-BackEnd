@@ -4,7 +4,6 @@ import com.ghydrobackend.ghydro.model.DispositivoIrrigacao;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.repository.DispositivoIrrigacaoRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
-import com.ghydrobackend.ghydro.security.FarmAccessService;
 import jakarta.persistence.EntityNotFoundException; // Use javax.persistence se for Spring Boot 2.x
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,16 +20,7 @@ public class DispositivoIrrigacaoService {
     @Autowired
     private SetorRepository setorRepository;
 
-    @Autowired
-    private FarmAccessService farmAccessService;
-
     public List<DispositivoIrrigacao> listarDispositivoIrrigacao() {
-        var usuario = farmAccessService.currentUser();
-        if (farmAccessService.isProducer(usuario)) {
-            var ids = farmAccessService.allowedOwnerIds(usuario);
-            return ids.isEmpty() ? List.of()
-                    : dispositivoRepository.findAllBySetorPropriedadeProprietarioIdIn(ids);
-        }
         return dispositivoRepository.findAll();
     }
 

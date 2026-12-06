@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("admin/manutencao") // URL isolada para indicar que é área administrativa
+@CrossOrigin("*")
 @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')") // Tranca TODAS as rotas desta classe!
 public class ManutencaoController {
 
