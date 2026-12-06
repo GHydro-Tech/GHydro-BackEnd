@@ -1,20 +1,30 @@
 package com.ghydrobackend.ghydro.controller;
 
+import java.util.List;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.ghydrobackend.ghydro.model.Cultura;
 import com.ghydrobackend.ghydro.service.CulturaService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("cultura")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class CulturaController {
     
-    @Autowired
-    private CulturaService culturaService;
+    private final CulturaService culturaService;
 
     // Apenas Administradores e Técnicos podem cadastrar
     @PostMapping

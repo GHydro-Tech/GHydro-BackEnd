@@ -1,141 +1,306 @@
+
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Sensor;
-import com.ghydrobackend.ghydro.model.Setor;
-import com.ghydrobackend.ghydro.model.Usuario;
-import com.ghydrobackend.ghydro.model.enums.UserRole;
-import com.ghydrobackend.ghydro.repository.SensorRepository;
-import com.ghydrobackend.ghydro.repository.SetorRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Sensor;
+import com.ghydrobackend.ghydro.model.Setor;
+import com.ghydrobackend.ghydro.model.Usuario;
+import com.ghydrobackend.ghydro.model.enums.StatusSensor;
+import com.ghydrobackend.ghydro.model.enums.TipoSensor;
+import com.ghydrobackend.ghydro.model.enums.UserRole;
+import com.ghydrobackend.ghydro.repository.SensorRepository;
+import com.ghydrobackend.ghydro.repository.UsuarioRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class SensorService {
 
-    @Autowired
-    private SensorRepository sensorRepository;
+    private final SensorRepository sensorRepository;
+    private final SetorService setorService;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private SetorRepository setorRepository; // Necessário para validar e carregar o Setor
+    // ==========================================
+    // OBTER USUÁRIO LOGADO
+    // ==========================================
+
+    private Usuario obterUsuarioLogado() {
+
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (authentication == null ||
+                !authentication.isAuthenticated()) {
+            throw new AccessDeniedException(
+                    "Usuário não autenticado."
+            );
+        }
+
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof Usuario) {
+            return (Usuario) principal;
+        }
+
+        if (principal instanceof String) {
+            Usuario usuario = (Usuario) usuarioRepository
+                    .findByEmail((String) principal);
+
+            if (usuario != null) {
+                return usuario;
+            }
+        }
+
+        throw new AccessDeniedException(
+                "Não foi possível identificar o usuário logado."
+        );
+    }
+
+    // ==========================================
+    // LISTAR SENSORES
+    // ==========================================
 
     public List<Sensor> listarSensor() {
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Usuario usuarioLogado = obterUsuarioLogado();
 
         if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+
             if (usuarioLogado.getProprietario() == null) {
                 return Collections.emptyList();
             }
-            // Navega Sensor -> Setor -> Propriedade -> Proprietario
-            return sensorRepository.findAllBySetorPropriedadeProprietario(usuarioLogado.getProprietario());
+
+            return sensorRepository
+                    .findAllBySetorPropriedadeProprietarioAndSetorPropriedadeAtivoTrue(
+                            usuarioLogado.getProprietario()
+                    );
         }
 
-        return sensorRepository.findAll();
+        return sensorRepository
+                .findAllBySetorPropriedadeAtivoTrue();
     }
 
+    // ==========================================
+    // BUSCAR SENSOR POR ID
+    // ==========================================
+
     public Sensor buscarPorId(Long id) {
+
         Sensor sensor = sensorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Sensor não encontrado com o ID: " + id));
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Sensor não encontrado com ID: " + id
+                        )
+                );
 
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
-            Long idDonoDoSensor = sensor.getSetor().getPropriedade().getProprietario().getId();
-            
-            if (usuarioLogado.getProprietario() == null || 
-                !idDonoDoSensor.equals(usuarioLogado.getProprietario().getId())) {
-                
-                throw new AccessDeniedException("Acesso negado. Este sensor pertence a outra fazenda.");
-            }
+        if (sensor.getSetor() == null) {
+            throw new EntityNotFoundException(
+                    "Sensor não possui setor vinculado."
+            );
         }
+
+        // Verifica propriedade ativa e acesso do usuário
+        setorService.buscarPorId(sensor.getSetor().getId());
 
         return sensor;
     }
 
+    // ==========================================
+    // CADASTRAR SENSOR
+    // ==========================================
+
     @Transactional
     public Sensor salvarSensor(Sensor sensor) {
+
         validarCamposObrigatorios(sensor);
         validarRegrasTecnicas(sensor);
 
-        // Carrega o Setor completo para não retornar nulo no JSON
         carregarSetor(sensor);
 
         return sensorRepository.save(sensor);
     }
 
+    // ==========================================
+    // ATUALIZAR SENSOR
+    // ==========================================
+
     @Transactional
-    public Sensor atualizarSensor(Long id, Sensor sensorAtualizado) {
+    public Sensor atualizarSensor(
+            Long id,
+            Sensor sensorAtualizado) {
+
         Sensor sensorExistente = buscarPorId(id);
 
         validarCamposObrigatorios(sensorAtualizado);
         validarRegrasTecnicas(sensorAtualizado);
 
-        // Se trocou de setor, valida e carrega o novo
         if (sensorAtualizado.getSetor() != null) {
             carregarSetor(sensorAtualizado);
-            sensorExistente.setSetor(sensorAtualizado.getSetor());
+
+            sensorExistente.setSetor(
+                    sensorAtualizado.getSetor()
+            );
         }
 
-        // Atualiza dados técnicos
         sensorExistente.setTipos(sensorAtualizado.getTipos());
         sensorExistente.setStatus(sensorAtualizado.getStatus());
-        sensorExistente.setDataInstalacao(sensorAtualizado.getDataInstalacao());
-        sensorExistente.setNivelBateria(sensorAtualizado.getNivelBateria());
+
+        sensorExistente.setDataInstalacao(
+                sensorAtualizado.getDataInstalacao()
+        );
+
+        // Só atualiza a bateria se um valor for informado.
+        if (sensorAtualizado.getNivelBateria() != null) {
+            sensorExistente.setNivelBateria(
+                    sensorAtualizado.getNivelBateria()
+            );
+        }
 
         return sensorRepository.save(sensorExistente);
     }
 
+    // ==========================================
+    // EXCLUIR SENSOR
+    // ==========================================
+
+    @Transactional
     public void deletarSensor(Long id) {
-        if (!sensorRepository.existsById(id)) {
-            throw new EntityNotFoundException("Sensor não encontrado para exclusão.");
-        }
-        sensorRepository.deleteById(id);
+
+        Sensor sensor = buscarPorId(id);
+
+        sensorRepository.delete(sensor);
     }
 
-    // --- Métodos Auxiliares ---
+    // ==========================================
+    // LISTAR SENSORES POR SETOR
+    // ==========================================
 
-    private void validarCamposObrigatorios(Sensor s) {
-        if (s.getStatus() == null) {
-            throw new IllegalArgumentException("O status do sensor é obrigatório.");
+    public List<Sensor> listarSensoresPorSetor(Long setorId) {
+
+        // Verifica se a propriedade está ativa
+        // e se o usuário pode acessar o setor
+        setorService.buscarPorId(setorId);
+
+        Usuario usuarioLogado = obterUsuarioLogado();
+
+        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+
+            if (usuarioLogado.getProprietario() == null) {
+                return Collections.emptyList();
+            }
+
+            return sensorRepository
+                    .findAllBySetorIdAndSetorPropriedadeProprietarioAndSetorPropriedadeAtivoTrue(
+                            setorId,
+                            usuarioLogado.getProprietario()
+                    );
         }
-        if (s.getDataInstalacao() == null) {
-            throw new IllegalArgumentException("A data de instalação é obrigatória.");
+
+        return sensorRepository
+                .findAllBySetorIdAndSetorPropriedadeAtivoTrue(
+                        setorId
+                );
+    }
+
+    // ==========================================
+    // MÉTODOS AUXILIARES
+    // ==========================================
+
+    private void carregarSetor(Sensor sensor) {
+
+        if (sensor.getSetor() == null ||
+                sensor.getSetor().getId() == null) {
+
+            throw new IllegalArgumentException(
+                    "É obrigatório vincular o sensor a um setor."
+            );
         }
-        // Valida se a lista de tipos não está vazia ou nula
-        if (s.getTipos() == null || s.getTipos().isEmpty()) {
-            throw new IllegalArgumentException("O sensor deve possuir pelo menos um Tipo (ex: TEMPERATURA, UMIDADE).");
+
+        Setor setor = setorService.buscarPorId(
+                sensor.getSetor().getId()
+        );
+
+        sensor.setSetor(setor);
+    }
+
+    private void validarCamposObrigatorios(Sensor sensor) {
+
+        if (sensor.getStatus() == null) {
+            throw new IllegalArgumentException(
+                    "O status do sensor é obrigatório."
+            );
+        }
+
+        if (sensor.getDataInstalacao() == null) {
+            throw new IllegalArgumentException(
+                    "A data de instalação é obrigatória."
+            );
+        }
+
+        if (sensor.getTipos() == null ||
+                sensor.getTipos().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "O sensor deve possuir pelo menos um tipo."
+            );
         }
     }
 
-    private void validarRegrasTecnicas(Sensor s) {
-        // Validação de Bateria (0 a 100%)
-        if (s.getNivelBateria() != null) {
-            if (s.getNivelBateria() < 0 || s.getNivelBateria() > 100) {
-                throw new IllegalArgumentException("O nível de bateria deve estar entre 0 e 100.");
+    private void validarRegrasTecnicas(Sensor sensor) {
+
+        if (sensor.getNivelBateria() != null) {
+
+            if (sensor.getNivelBateria() < 0 ||
+                    sensor.getNivelBateria() > 100) {
+
+                throw new IllegalArgumentException(
+                        "O nível de bateria deve estar entre 0 e 100."
+                );
             }
         }
 
-        // Validação de Data (Não pode ser futura)
-        if (s.getDataInstalacao().isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("A data de instalação não pode ser no futuro.");
+        if (sensor.getDataInstalacao()
+                .isAfter(LocalDateTime.now())) {
+
+            throw new IllegalArgumentException(
+                    "A data de instalação não pode ser futura."
+            );
         }
     }
 
-    private void carregarSetor(Sensor sensor) {
-        if (sensor.getSetor() == null || sensor.getSetor().getId() == null) {
-            throw new IllegalArgumentException("É obrigatório vincular o sensor a um Setor.");
-        }
 
-        Setor setorCompleto = setorRepository.findById(sensor.getSetor().getId())
-                .orElseThrow(() -> new EntityNotFoundException("O Setor informado (ID " + sensor.getSetor().getId() + ") não existe."));
-
-        sensor.setSetor(setorCompleto);
+    public List<TipoSensor> listarTiposSensor() {
+        return Arrays.asList(TipoSensor.values());
     }
+
+    public List<StatusSensor> listarStatusSensor() {
+        return Arrays.asList(StatusSensor.values());
+    }
+
+    @Transactional
+    public Sensor alterarStatus(Long id, StatusSensor novoStatus) {
+        Sensor sensor = buscarPorId(id);
+
+        sensor.setStatus(novoStatus);
+
+        return sensorRepository.save(sensor);
+    }
+
+    public Sensor buscarSensorPorId(Long id) {
+        return sensorRepository.findById(id).orElse(null);
+    }
+
 }

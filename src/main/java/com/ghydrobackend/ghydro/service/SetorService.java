@@ -1,158 +1,269 @@
+
 package com.ghydrobackend.ghydro.service;
+
+import java.util.Collections;
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ghydrobackend.ghydro.model.Propriedade;
 import com.ghydrobackend.ghydro.model.Setor;
 import com.ghydrobackend.ghydro.model.TipoSolo;
 import com.ghydrobackend.ghydro.model.Usuario;
 import com.ghydrobackend.ghydro.model.enums.UserRole;
-import com.ghydrobackend.ghydro.repository.PropriedadeRepository;
 import com.ghydrobackend.ghydro.repository.SetorRepository;
 import com.ghydrobackend.ghydro.repository.TipoSoloRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class SetorService {
 
-    @Autowired
-    private SetorRepository setorRepository;
+    private final SetorRepository setorRepository;
+    private final PropriedadeService propriedadeService;
+    private final TipoSoloRepository tipoSoloRepository;
 
-    @Autowired
-    private PropriedadeRepository propriedadeRepository;
+    // ==========================================
+    // USUÁRIO LOGADO
+    // ==========================================
 
-    @Autowired
-    private TipoSoloRepository tipoSoloRepository;
+    private Usuario obterUsuarioLogado() {
+
+        Object principal = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        if (!(principal instanceof Usuario)) {
+            throw new AccessDeniedException(
+                    "Usuário não autenticado ou inválido."
+            );
+        }
+
+        return (Usuario) principal;
+    }
+
+    // ==========================================
+    // LISTAR SETORES DE PROPRIEDADES ATIVAS
+    // ==========================================
 
     public List<Setor> listarSetor() {
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Usuario usuarioLogado = obterUsuarioLogado();
 
         if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
+
             if (usuarioLogado.getProprietario() == null) {
                 return Collections.emptyList();
             }
-            // Navega Setor -> Propriedade -> Proprietario
-            return setorRepository.findAllByPropriedadeProprietario(usuarioLogado.getProprietario());
+
+            return setorRepository
+                    .findAllByPropriedadeProprietarioAndPropriedadeAtivoTrue(
+                            usuarioLogado.getProprietario()
+                    );
         }
 
-        return setorRepository.findAll();
+        return setorRepository.findAllByPropriedadeAtivoTrue();
     }
 
+    // ==========================================
+    // BUSCAR SETOR POR ID
+    // ==========================================
+
     public Setor buscarPorId(Long id) {
+
         Setor setor = setorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Setor não encontrado com o ID: " + id));
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Setor não encontrado com ID: " + id
+                        )
+                );
 
-        Usuario usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (usuarioLogado.getRole() == UserRole.PRODUTOR) {
-            Long idDonoDoSetor = setor.getPropriedade().getProprietario().getId();
-            
-            if (usuarioLogado.getProprietario() == null || 
-                !idDonoDoSetor.equals(usuarioLogado.getProprietario().getId())) {
-                
-                throw new AccessDeniedException("Acesso negado. Este setor pertence a outra fazenda.");
-            }
-        }
+        // Verifica se a propriedade está ativa
+        // e se o usuário possui acesso a ela
+        propriedadeService.buscarPorId(
+                setor.getPropriedade().getId()
+        );
 
         return setor;
     }
 
+    // ==========================================
+    // CADASTRAR SETOR
+    // ==========================================
+
     @Transactional
     public Setor salvarSetor(Setor setor) {
-        validarCamposObrigatorios(setor);
 
-        // 1. Carrega as dependências (agora apenas Propriedade e TipoSolo)
+        validarCamposObrigatorios(setor);
         carregarDependencias(setor);
 
-        // 2. Valida unicidade do nome DENTRO da propriedade
-        if (setorRepository.existsByNomeAndPropriedadeId(setor.getNome(), setor.getPropriedade().getId())) {
-            throw new IllegalArgumentException("Já existe um setor chamado '" + setor.getNome() + "' nesta propriedade.");
+        if (setorRepository.existsByNomeAndPropriedadeId(
+                setor.getNome(),
+                setor.getPropriedade().getId())) {
+
+            throw new IllegalArgumentException(
+                    "Já existe um setor chamado '" +
+                            setor.getNome() + "' nesta propriedade."
+            );
         }
 
         return setorRepository.save(setor);
     }
 
+    // ==========================================
+    // ATUALIZAR SETOR
+    // ==========================================
+
     @Transactional
-    public Setor atualizarSetor(Long id, Setor setorAtualizado) {
+    public Setor atualizarSetor(
+            Long id,
+            Setor setorAtualizado) {
+
         Setor setorExistente = buscarPorId(id);
 
         validarCamposObrigatorios(setorAtualizado);
 
-        // Se mudou a Propriedade
         if (setorAtualizado.getPropriedade() != null) {
-            Propriedade prop = buscarPropriedade(setorAtualizado.getPropriedade().getId());
-            setorExistente.setPropriedade(prop);
+
+            Propriedade propriedade = buscarPropriedade(
+                    setorAtualizado.getPropriedade().getId()
+            );
+
+            setorExistente.setPropriedade(propriedade);
         }
 
-        // Se mudou o Solo
         if (setorAtualizado.getTipoSolo() != null) {
-            TipoSolo solo = buscarTipoSolo(setorAtualizado.getTipoSolo().getId());
+
+            TipoSolo solo = buscarTipoSolo(
+                    setorAtualizado.getTipoSolo().getId()
+            );
+
             setorExistente.setTipoSolo(solo);
         }
 
-        // Atualiza campos simples
         setorExistente.setNome(setorAtualizado.getNome());
-        setorExistente.setPoligonoGeografico(setorAtualizado.getPoligonoGeografico());
 
-        // Valida duplicidade de nome
-        boolean nomeJaExiste = setorRepository.existsByNomeAndPropriedadeIdAndIdNot(
-                setorExistente.getNome(),
-                setorExistente.getPropriedade().getId(),
-                id
+        setorExistente.setPoligonoGeografico(
+                setorAtualizado.getPoligonoGeografico()
         );
 
+        boolean nomeJaExiste = setorRepository
+                .existsByNomeAndPropriedadeIdAndIdNot(
+                        setorExistente.getNome(),
+                        setorExistente.getPropriedade().getId(),
+                        id
+                );
+
         if (nomeJaExiste) {
-            throw new IllegalArgumentException("Já existe outro setor com este nome nesta propriedade.");
+            throw new IllegalArgumentException(
+                    "Já existe outro setor com este nome nesta propriedade."
+            );
         }
 
         return setorRepository.save(setorExistente);
     }
 
+    // ==========================================
+    // EXCLUIR SETOR
+    // ==========================================
+
+    @Transactional
     public void deletarSetor(Long id) {
-        if (!setorRepository.existsById(id)) {
-            throw new EntityNotFoundException("Setor não encontrado para exclusão.");
-        }
-        setorRepository.deleteById(id);
+
+        Setor setor = buscarPorId(id);
+
+        setorRepository.delete(setor);
     }
 
-    // --- Métodos Auxiliares ---
+    // ==========================================
+    // LISTAR SETORES POR PROPRIEDADE
+    // ==========================================
 
-    private void validarCamposObrigatorios(Setor s) {
-        if (s.getNome() == null || s.getNome().trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome do setor é obrigatório.");
+    public List<Setor> listarPorPropriedade(
+            Long propriedadeId) {
+
+        // Impede acesso a propriedades inativas
+        // ou pertencentes a outro produtor
+        propriedadeService.buscarPorId(propriedadeId);
+
+        return setorRepository
+                .findByPropriedadeIdAndPropriedadeAtivoTrue(
+                        propriedadeId
+                );
+    }
+
+    // ==========================================
+    // MÉTODOS AUXILIARES
+    // ==========================================
+
+    private void validarCamposObrigatorios(Setor setor) {
+
+        if (setor.getNome() == null ||
+                setor.getNome().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "O nome do setor é obrigatório."
+            );
         }
-        if (s.getPoligonoGeografico() == null || s.getPoligonoGeografico().trim().isEmpty()) {
-            throw new IllegalArgumentException("O polígono geográfico é obrigatório.");
+
+        if (setor.getPoligonoGeografico() == null ||
+                setor.getPoligonoGeografico().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "O polígono geográfico é obrigatório."
+            );
         }
     }
 
     private void carregarDependencias(Setor setor) {
-        // Propriedade continua Obrigatória
-        if (setor.getPropriedade() == null || setor.getPropriedade().getId() == null) {
-            throw new IllegalArgumentException("A propriedade é obrigatória.");
-        }
-        setor.setPropriedade(buscarPropriedade(setor.getPropriedade().getId()));
 
-        // Solo continua Obrigatório
-        if (setor.getTipoSolo() == null || setor.getTipoSolo().getId() == null) {
-            throw new IllegalArgumentException("O tipo de solo é obrigatório.");
+        if (setor.getPropriedade() == null ||
+                setor.getPropriedade().getId() == null) {
+
+            throw new IllegalArgumentException(
+                    "A propriedade é obrigatória."
+            );
         }
-        setor.setTipoSolo(buscarTipoSolo(setor.getTipoSolo().getId()));
+
+        setor.setPropriedade(
+                buscarPropriedade(
+                        setor.getPropriedade().getId()
+                )
+        );
+
+        if (setor.getTipoSolo() == null ||
+                setor.getTipoSolo().getId() == null) {
+
+            throw new IllegalArgumentException(
+                    "O tipo de solo é obrigatório."
+            );
+        }
+
+        setor.setTipoSolo(
+                buscarTipoSolo(
+                        setor.getTipoSolo().getId()
+                )
+        );
     }
 
     private Propriedade buscarPropriedade(Long id) {
-        return propriedadeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Propriedade não encontrada (ID: " + id + ")"));
+
+        return propriedadeService.buscarPorId(id);
     }
 
     private TipoSolo buscarTipoSolo(Long id) {
+
         return tipoSoloRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Tipo de Solo não encontrado (ID: " + id + ")"));
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Tipo de Solo não encontrado (ID: " + id + ")"
+                        )
+                );
     }
 }

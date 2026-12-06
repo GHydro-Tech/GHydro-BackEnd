@@ -1,19 +1,21 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Cultura;
-import com.ghydrobackend.ghydro.repository.CulturaRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.ghydrobackend.ghydro.model.Cultura;
+import com.ghydrobackend.ghydro.repository.CulturaRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class CulturaService {
 
-    @Autowired
-    private CulturaRepository culturaRepository;
+    private final CulturaRepository culturaRepository;
 
     public List<Cultura> listarCultura() {
         return culturaRepository.findAll();
@@ -55,13 +57,19 @@ public class CulturaService {
         );
 
         if (jaExiste) {
-            throw new IllegalArgumentException("Já existe outra cultura com este nome e variedade.");
+            throw new IllegalArgumentException(
+                    "Já existe outra cultura com este nome e variedade."
+            );
         }
 
-        // Atualiza os dados do objeto recuperado do banco
+        // Atualiza os dados da cultura
         culturaExistente.setNomeCientifico(culturaAtualizada.getNomeCientifico());
         culturaExistente.setNomePopular(culturaAtualizada.getNomePopular());
         culturaExistente.setVariedade(culturaAtualizada.getVariedade());
+
+        // NOVOS CAMPOS - Umidade da cultura
+        culturaExistente.setUmidadeMinima(culturaAtualizada.getUmidadeMinima());
+        culturaExistente.setUmidadeMaxima(culturaAtualizada.getUmidadeMaxima());
 
         // Se precisar atualizar a lista de estados fenológicos, a lógica seria aqui
 
@@ -75,13 +83,46 @@ public class CulturaService {
         culturaRepository.deleteById(id);
     }
 
-    // Metodo auxiliar para não poluir o código principal
+
     private void validarCamposObrigatorios(Cultura cultura) {
-        if (cultura.getNomePopular() == null || cultura.getNomePopular().trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome popular é obrigatório.");
+
+        // Validação do nome popular
+        if (cultura.getNomePopular() == null ||
+                cultura.getNomePopular().trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "O nome popular é obrigatório."
+            );
         }
-        if (cultura.getVariedade() == null || cultura.getVariedade().trim().isEmpty()) {
-            throw new IllegalArgumentException("A variedade é obrigatória.");
+
+        // Validação da variedade
+        if (cultura.getVariedade() == null ||
+                cultura.getVariedade().trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "A variedade é obrigatória."
+            );
+        }
+
+        // Validação dos limites de umidade
+        if (cultura.getUmidadeMinima() == null ||
+                cultura.getUmidadeMaxima() == null) {
+            throw new IllegalArgumentException(
+                    "A umidade mínima e máxima são obrigatórias."
+            );
+        }
+
+        double minima = cultura.getUmidadeMinima();
+        double maxima = cultura.getUmidadeMaxima();
+
+        // Os valores devem estar entre 0 e 100
+        if (!Double.isFinite(minima) ||
+                !Double.isFinite(maxima) ||
+                minima < 0 ||
+                maxima > 100 ||
+                minima >= maxima) {
+            throw new IllegalArgumentException(
+                    "A umidade mínima e máxima devem estar entre 0 e 100, " +
+                            "e a mínima deve ser menor que a máxima."
+            );
         }
     }
 }

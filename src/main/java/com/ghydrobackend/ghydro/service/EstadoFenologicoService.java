@@ -1,24 +1,24 @@
 package com.ghydrobackend.ghydro.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ghydrobackend.ghydro.model.Cultura;
 import com.ghydrobackend.ghydro.model.EstadoFenologico;
 import com.ghydrobackend.ghydro.repository.CulturaRepository;
 import com.ghydrobackend.ghydro.repository.EstadoFenologicoRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class EstadoFenologicoService {
 
-    @Autowired
-    private EstadoFenologicoRepository estadoRepository;
-
-    @Autowired
-    private CulturaRepository culturaRepository; // Para validar a cultura
+    private final EstadoFenologicoRepository estadoRepository;
+    private final CulturaRepository culturaRepository; // Para validar a cultura
 
     public List<EstadoFenologico> listarEstadoFenologico() {
         return estadoRepository.findAll();

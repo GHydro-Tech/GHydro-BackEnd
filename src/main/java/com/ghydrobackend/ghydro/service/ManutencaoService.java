@@ -1,33 +1,37 @@
 package com.ghydrobackend.ghydro.service;
 
-import com.ghydrobackend.ghydro.model.Manutencao;
-import com.ghydrobackend.ghydro.repository.ManutencaoRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
+import com.ghydrobackend.ghydro.model.Manutencao;
+import com.ghydrobackend.ghydro.model.enums.TipoManutencao;
+import com.ghydrobackend.ghydro.repository.ManutencaoRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor 
 public class ManutencaoService {
 
-    @Autowired
-    private ManutencaoRepository repository;
+    private final ManutencaoRepository manutencaoRepository;
 
     public Manutencao salvarManutencao(Manutencao manutencao) {
-        return repository.save(manutencao);
+        return manutencaoRepository.save(manutencao);
     }
 
     public List<Manutencao> listarManutencoes() {
-        return repository.findAll();
+        return manutencaoRepository.findAll();
     }
 
     public List<Manutencao> buscarPorEquipamento(Long equipamentoId, String tipoEquipamento) {
-        return repository.findByEquipamentoIdAndTipoEquipamento(equipamentoId, tipoEquipamento);
+        return manutencaoRepository.findByEquipamentoIdAndTipoEquipamento(equipamentoId, tipoEquipamento);
     }
 
     public Manutencao buscarPorId(Long id) {
-        return repository.findById(id)
+        return manutencaoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Registro de manutenção não encontrado."));
     }
 
@@ -42,11 +46,26 @@ public class ManutencaoService {
         manutencao.setSolucaoAplicada(dadosAtualizados.getSolucaoAplicada());
         manutencao.setTecnicoResponsavel(dadosAtualizados.getTecnicoResponsavel());
 
-        return repository.save(manutencao);
+        return manutencaoRepository.save(manutencao);
     }
 
     public void deletarManutencao(Long id) {
         Manutencao manutencao = buscarPorId(id);
-        repository.delete(manutencao);
+        manutencaoRepository.delete(manutencao);
+    }
+
+    public List<TipoManutencao> listarTiposManutencao() {
+        return Arrays.asList(TipoManutencao.values());
+    }
+
+    public List<Manutencao> listarPorEquipamento(
+            Long equipamentoId,
+            String tipoEquipamento) {
+
+        return manutencaoRepository
+                .findByEquipamentoIdAndTipoEquipamentoOrderByDataManutencaoDescIdDesc(
+                        equipamentoId,
+                        tipoEquipamento
+                );
     }
 }

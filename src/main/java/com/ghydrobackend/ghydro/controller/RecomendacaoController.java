@@ -1,11 +1,7 @@
 package com.ghydrobackend.ghydro.controller;
 
-import com.ghydrobackend.ghydro.model.Recomendacao;
-import com.ghydrobackend.ghydro.service.RecomendacaoService;
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +12,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ghydrobackend.ghydro.model.Recomendacao;
+import com.ghydrobackend.ghydro.service.RecomendacaoService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("recomendacao")
 @CrossOrigin("*")
+@RequiredArgsConstructor 
 public class RecomendacaoController {
 
-    @Autowired
-    private RecomendacaoService recomendacaoService;
+    private final RecomendacaoService recomendacaoService;
 
     @PostMapping
     public Recomendacao salvarRecomendacao(@RequestBody Recomendacao recomendacao){
