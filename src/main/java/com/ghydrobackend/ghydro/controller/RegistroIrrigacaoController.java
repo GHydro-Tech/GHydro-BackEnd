@@ -3,11 +3,15 @@ package com.ghydrobackend.ghydro.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.ghydrobackend.ghydro.dto.RegistroIrrigacaoRequestDTO;
 import com.ghydrobackend.ghydro.dto.RegistroIrrigacaoResponseDTO;
@@ -15,13 +19,14 @@ import com.ghydrobackend.ghydro.model.RegistroIrrigacao;
 import com.ghydrobackend.ghydro.service.RegistroIrrigacaoService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/registroIrrigacao")
+@RequiredArgsConstructor 
 public class RegistroIrrigacaoController {
 
-    @Autowired
-    private RegistroIrrigacaoService registroService;
+    private final RegistroIrrigacaoService registroService;
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
